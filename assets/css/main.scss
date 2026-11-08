@@ -96,6 +96,18 @@
     }
   }
 
+  // Set `teaser_fit: contain` under `header:` to show the whole image
+  // (logos, portrait photos) instead of cropping it to fill the card.
+  .archive__item-teaser--contain {
+    background: #fff;
+
+    img {
+      object-fit: contain;
+      padding: 0.75em;
+      box-sizing: border-box;
+    }
+  }
+
   .archive__item:hover .archive__item-teaser {
     transform: translateY(-3px);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);

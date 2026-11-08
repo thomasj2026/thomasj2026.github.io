@@ -1,9 +1,9 @@
 ---
 title: "Magnetic-Adhesion Climbing Robot — RIP Lab"
-excerpt: "Magnetic wheeled infrastructure inspection robot."
-collection: portfolio
+excerpt: "Infrastructure inspection robot, supervised by A. Trimble."
+collection: research
 role: "Mobile Robotics Research Assistant · RIP Lab"
-dates: "May 2024 – July 2026"
+dates: "May 2024 – Jul 2026"
 gallery:
   - file: climbing-robot.jpg
     alt: "Magnetic-adhesion infrastructure inspection robot"
@@ -33,13 +33,14 @@ gallery:
     caption: "Enclosure temperature vs. time: measured data and two-node lumped heat transfer model (12 V heater and fan)"
 tech: ["Onshape", "MATLAB", "COMSOL", "Python"]
 date: 2026-07-01
+redirect_from: /portfolio/portfolio-3/
 header:
   teaser: portfolio/climbing-robot.jpg
 ---
 
 {% include gallery.html %}
 
-**Role:** Mobile Robotics Research Assistant · RIP Lab &nbsp;|&nbsp; **When:** May 2024 – July 2026
+**Role:** Mobile Robotics Research Assistant · RIP Lab &nbsp;|&nbsp; **When:** May 2024 – Jul 2026
 
 Designed and developed a 50-lb robot that inspects and climbs steel surfaces using magnetic adhesion, from the magnet geometry through the sensor-fusion software that keeps it stable.
 

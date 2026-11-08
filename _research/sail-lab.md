@@ -1,7 +1,7 @@
 ---
 title: "Bio-Inspired Soft Robotic Manta Ray — SAIL Lab"
-excerpt: "Soft Robotics Manta Ray."
-collection: portfolio
+excerpt: "Soft robotics manta ray, supervised by Tianlu Wang."
+collection: research
 role: "Soft Robotics Research Assistant · SAIL Lab"
 dates: "May 2024 – May 2025"
 gallery:
@@ -27,6 +27,7 @@ gallery:
     caption: "Prototype motion sequence at t = 0, 1, 2, and 4 s"
 tech: ["Soft robotics", "Onshape", "Arduino / C++", "Pneumatics"]
 date: 2025-05-01
+redirect_from: /portfolio/portfolio-4/
 header:
   teaser: portfolio/soft-fin.jpg
 ---

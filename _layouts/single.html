@@ -26,6 +26,8 @@ layout: default
     <div class="page__inner-wrap">
       {% if page.collection == 'portfolio' %}
         <p class="back-link"><a href="{{ base_path }}/portfolio/">&larr; Back to Projects</a></p>
+      {% elsif page.collection == 'research' %}
+        <p class="back-link"><a href="{{ base_path }}/research/">&larr; Back to Research</a></p>
       {% endif %}
       {% unless page.header.overlay_color or page.header.overlay_image %}
         <header>

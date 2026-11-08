@@ -17,17 +17,21 @@ Education
   * MEC Fellowship ($30,000) and Academic Tuition Scholarship ($6,000)
 * <span class="cv-entry"><span>B.S. in Mechanical Engineering, **Summa Cum Laude**, GPA: 3.98, University of Hawai'i at Mānoa</span><span class="cv-date">Aug 2023 – May 2026</span></span>
   * Manoa Academic Scholarship ($12,000) and ASUH Research Scholarship ($1,000)
-  * Selected coursework: Robot Perception, Model-Based Estimation, Autonomous Mobile Robots, Manipulator Robotics, Legged Robots, Swarm Robotics, Maritime Robotics, Soft Robotics, Continuum Mechanics
+  * Selected coursework: Robot Perception, Model-Based Estimation, Optimization for Robotics, Manipulator Robotics, Legged Robots, Swarm Robotics, Maritime Robotics, Soft Robotics, Continuum Mechanics
 
 Work experience
 ======
-* Sept 2026 – Present: Robotics Engineer
+* Oct 2026 – Present: Graduate Research Assistant
+  * Lamp Lighter Lab, Ithaca, NY
+  * Concurrent optimization of robotic hardware and control for bipedal robots, supervised by Steve Heim
+
+* Sep 2026 – Present: Robotics Engineer
   * ASML, Ithaca, NY
   * Re-architecting a legacy LabVIEW control system into a modular ROS 2 stack of custom C++/Python nodes for a reticle-handling robotic arm
   * Validating control logic and testing safety in a Gazebo simulation with MoveIt 2 before running on the arm
   * Enabling closed-loop, real-time velocity control of a multi-axis arm by deriving forward/inverse kinematics and Jacobian-based force mapping that convert end-effector targets into joint-space commands
 
-* May 2024 – July 2026: Mobile Robotics Research Assistant
+* May 2024 – Jul 2026: Mobile Robotics Research Assistant
   * RIP Lab, Honolulu, HI
   * Achieved stable vertical-surface operation for a 50-lb magnetic climbing robot by optimizing wheel and magnet geometry through MATLAB and COMSOL simulation before fabrication
   * Cut prototype iteration time by designing parts such as sensor housings and caster wheels in Onshape and producing them in-house with FDM and resin 3D printing
