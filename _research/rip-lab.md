@@ -17,8 +17,8 @@ gallery:
     alt: "Magnetic wheel prototype mounted in a tensile testing machine above a steel plate"
     caption: "Verifying adhesion force for final curvature and magnet geometry design"
   - file: rip-wheel-force-model.png
-    alt: "Measured wheel pull-off force compared with a fitted inverse-power-law model and residuals"
-    caption: "Wheel pull-off force vs. distance: measured data and fitted inverse-power-law model"
+    alt: "Measured wheel pull-off force after the peak compared with fitted exponential and lumped reluctance models, with residuals"
+    caption: "Wheel pull-off force vs. distance after the force peak: measured data with fitted exponential and lumped reluctance models"
   - file: rip-test-rig.jpg
     alt: "Wall-mounted test rig with kettlebells on an aluminum frame, motors, a motor driver board, and wiring"
     caption: "Wall-mounted test rig with additional load of 22lbs on the robot"

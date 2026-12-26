@@ -2,6 +2,7 @@
 title: "Learning Controlled Sliding Gaits on Low-Friction Ground"
 excerpt: "Reinforcement learning for controlled sliding gaits on a Unitree Go2 EDU quadruped, simulated in MuJoCo."
 collection: portfolio
+published: false
 role: "MAE 5110 Course Project · Cornell University"
 dates: "Aug 2026 – Dec 2026"
 tech: ["Reinforcement learning", "MuJoCo", "PyTorch", "Dynamics"]

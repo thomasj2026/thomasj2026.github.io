@@ -13,23 +13,23 @@ redirect_from:
 
 Education
 ======
-* <span class="cv-entry"><span>M.Eng. in Mechanical Engineering (Robotics & Controls), Cornell University</span><span class="cv-date">Aug 2026 – May 2027</span></span>
+* <span class="cv-entry"><span>M.Eng. in Mechanical Engineering (Robotics & Controls), GPA: 4.14, Cornell University</span><span class="cv-date">Aug 2026 – May 2027</span></span>
   * MEC Fellowship ($30,000) and Academic Tuition Scholarship ($6,000)
 * <span class="cv-entry"><span>B.S. in Mechanical Engineering, **Summa Cum Laude**, GPA: 3.98, University of Hawai'i at Mānoa</span><span class="cv-date">Aug 2023 – May 2026</span></span>
   * Manoa Academic Scholarship ($12,000) and ASUH Research Scholarship ($1,000)
-  * Selected coursework: Robot Perception, Model-Based Estimation, Optimization for Robotics, Manipulator Robotics, Legged Robots, Swarm Robotics, Maritime Robotics, Soft Robotics, Continuum Mechanics
+  * Selected coursework: Machine Learning, Robot Perception, Model-Based Estimation, Optimization for Robotics, Manipulator Robotics, Legged Robots, Swarm Robotics, Maritime Robotics, Soft Robotics, Continuum Mechanics
 
 Work experience
 ======
-* Oct 2026 – Present: Graduate Research Assistant
-  * Lamp Lighter Lab, Ithaca, NY
-  * Concurrent optimization of robotic hardware and control for bipedal robots, supervised by Steve Heim
+* Nov 2026 – Present: Graduate Research Assistant
+  * [Lamp Lighter Lab](https://lamplighterlab.mae.cornell.edu/), Ithaca, NY
+  * Concurrent optimization of robotic hardware and control for bipedal and quadrupedal robots, supervised by Steve Heim
 
-* Sep 2026 – Present: Robotics Engineer
+* Aug 2026 – Dec 2026: Mechatronics Engineer Intern
   * ASML, Ithaca, NY
-  * Re-architecting a legacy LabVIEW control system into a modular ROS 2 stack of custom C++/Python nodes for a reticle-handling robotic arm
-  * Validating control logic and testing safety in a Gazebo simulation with MoveIt 2 before running on the arm
-  * Enabling closed-loop, real-time velocity control of a multi-axis arm by deriving forward/inverse kinematics and Jacobian-based force mapping that convert end-effector targets into joint-space commands
+  * Migrated an SC3000/SR7150 industrial robot from legacy software to ROS 2, implementing hardware interfaces, trajectory control, and state feedback in ros2_control
+  * Manufactured a custom controller power cable and integrated a safety light curtain that stops the robot at its workspace limits
+  * Researched and adapted VLAs from LIBERO to a 6-DOF UR5e manipulator for pick-and-place evaluation; built scripted-demonstration, data-conversion, and policy-serving pipelines
 
 * May 2024 – Jul 2026: Mobile Robotics Research Assistant
   * RIP Lab, Honolulu, HI
@@ -61,7 +61,7 @@ Projects
 Technical skills
 ======
 * Software
-  * Python, MATLAB, ROS 2, Gazebo, MoveIt 2, KiCad, C++, MuJoCo, Linux, Git/GitHub, PyTorch
+  * Python, MATLAB, ROS 2, Gazebo, KiCad, C++, MuJoCo, Linux, Git/GitHub, PyTorch
 * Hardware
   * SolidWorks, Onshape, COMSOL, FDM & resin 3D printing, CNC/mill/lathe, Arduino, Teensy, Raspberry Pi, I2C/UART/SPI/USB, PWM motor actuation, soldering, and tensile testing
 
