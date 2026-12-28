@@ -1,37 +1,26 @@
 ---
-layout: archive
+layout: page
 title: "Sitemap"
 permalink: /sitemap/
-author_profile: true
 ---
+{% assign b = site.baseurl %}
+There is also an [XML version]({{ b }}/sitemap.xml) for robots.
 
-{% include base_path %}
+## Pages
 
-A list of all the posts and pages found on the site. For you robots out there, there is an [XML version]({{ base_path }}/sitemap.xml) available for digesting as well.
+* [Home]({{ b }}/)
+* [Projects]({{ b }}/portfolio/)
+* [Research]({{ b }}/research/)
+* [About]({{ b }}/about/)
+* [Travel]({{ b }}/travel/)
+* [Resume (PDF)]({{ b }}{{ site.author.cv }})
 
-<h2>Pages</h2>
-{% for post in site.pages %}
-  {% include archive-single.html %}
+## Projects
+{% assign ps = site.portfolio | sort: "date" | reverse %}
+{% for p in ps %}* [{{ site.data.demos[p.demo].name | default: p.title }}]({{ b }}{{ p.url }})
 {% endfor %}
 
-<h2>Posts</h2>
-{% for post in site.posts %}
-  {% include archive-single.html %}
-{% endfor %}
-
-{% capture written_label %}'None'{% endcapture %}
-
-{% for collection in site.collections %}
-{% unless collection.output == false or collection.label == "posts" %}
-  {% capture label %}{{ collection.label }}{% endcapture %}
-  {% if label != written_label %}
-  <h2>{{ label }}</h2>
-  {% capture written_label %}{{ label }}{% endcapture %}
-  {% endif %}
-{% endunless %}
-{% for post in collection.docs %}
-  {% unless collection.output == false or collection.label == "posts" %}
-  {% include archive-single.html %}
-  {% endunless %}
-{% endfor %}
+## Research
+{% assign rs = site.research | sort: "date" | reverse %}
+{% for p in rs %}* [{{ site.data.demos[p.demo].name | default: p.title }}]({{ b }}{{ p.url }})
 {% endfor %}

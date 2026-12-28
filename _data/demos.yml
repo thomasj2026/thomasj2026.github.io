@@ -1,0 +1,65 @@
+# Text for each interactive demo, keyed by the `demo:` value in a project's front matter.
+# The code for each one is assets/js/interactive/demos/<key>.js; its still image is images/stills/<key>.jpg.
+vessel:
+  name: "Autonomous surface vessel"
+  line: "A 400 lb self-righting vessel that navigates on its own, built for the RobotX competition."
+  hint: "The vessel is running a loop of buoys. Set GPS to Lost and watch the yellow estimate separate from the real hull. Tap the water to send it somewhere else, or click the water and steer with the arrow keys."
+  note: "The hull and propellers come from the project's CAD. The mass, drag, thruster positions and 80 N thrust limit come from its simulation. The state estimator is a smaller version written for this page. The sensor noise, gyro bias and light current are assumed values, and time runs 5× faster than real life."
+  alt: "The green vessel hull leaving a wake on the water between red buoys"
+  repo: ripc_ws
+swarm:
+  name: "Drone swarm with one GPS"
+  line: "Four drones work out where they are from each other when only one has GPS and messages arrive late."
+  hint: "Red drones show where each one believes it is. Turn up the radio delay, then switch from Ignore to Replay or Transport. All four strategies run on the same messages, so you can compare their errors below the view."
+  note: "This demo uses a simplified position and velocity filter with assumed sensor noise, so its errors are not the project's results. The simplified filter is linear, which makes Replay and Transport match exactly. The results below come from the full invariant filter on SE₂(3)."
+  alt: "Four quadrotors in formation with message pulses travelling between them"
+  repo: InEKF-for-Drone-Swarms
+follow:
+  name: "A car that drives to see better"
+  line: "An autonomous car adjusts its own speed so its LiDAR keeps a reliable view of the car ahead."
+  hint: "Both cars follow the same leader. The top one holds 20 km/h. The bottom one scores 11 accelerations and picks the one that keeps its view sharp. Add fog to shorten what the LiDAR can see."
+  note: "A one-lane simplification of the planner, running at twice real speed. The sensor and lead car are simplified, and a safety limit that knows the true gap keeps both cars from hitting the lead. The percentages here come from this demo; the measured CARLA results are below."
+  alt: "Two lanes comparing a fixed-speed car with one that plans its speed"
+  repo: CRUISE
+arm:
+  name: "Pick-and-place robot arm"
+  line: "Inverse kinematics and straight-line motion for a 4-DOF arm that picks up two blocks."
+  hint: "Drag the yellow ball or use the sliders, and the arm solves for its joint angles. Lower the gripper over a block and close it to pick the block up, or run the whole program."
+  note: "Uses the project's link lengths (93, 107 and 85 mm) and closed-form inverse kinematics. Block positions are made up for this page, and the base, tubes and spacer of the 3D arm are simplified. The servos, brackets and gripper are Lynxmotion CAD."
+  alt: "3D robot arm with silver brackets and a black gripper, stacking two blocks"
+wheel:
+  name: "A 3D-printed wheel that flexes"
+  line: "A fast analytical model of how a flexible wheel deforms, checked against finite element analysis."
+  hint: "Load the wheel, then change its spokes and rim. Spoke width changes the stiffness far more than rim thickness. Drag sideways to roll it."
+  note: "Solves the project's ring equation with the same 150-term series. The wheel dimensions, magnet strength and magnet positions are illustrative. For each load case the result is scaled so the baseline wheel matches the average COMSOL deflection over the contact patch at 3000 Pa, about 2.4 mm. The bend in the spokes is drawn for illustration."
+  alt: "Spoked wheel pressed flat against the ground beside a chart of rim deflection"
+curtain:
+  name: "Reticle-handling robot arm"
+  line: "Bringing an ASML-donated robot back into service, with ROS 2 control and a safety light curtain."
+  hint: "Drag the person toward the robot, or press Walk in. Crossing the curtain stops the arm. Move the curtain too close and a hand gets there first."
+  note: "Illustrates the ISO 13855 distance formula: 1.6 m/s walking speed times the stopping time, plus 0.85 m for an outstretched arm. The 0.5 s stopping time is chosen because it gives the project's 1.65 m. It is not a measurement of the real robot, and the room is not to scale."
+  alt: "Top view of a robot arm on a table behind a light curtain, with a person reaching toward it"
+climber:
+  name: "Magnetic climbing robot"
+  line: "A 50 lb robot that climbs steel structures to inspect them, held on by magnets."
+  hint: "Tilt the surface from floor to ceiling, then widen the gap under the magnets until the robot lets go. The dot on the chart has to stay above the dashed line."
+  note: "Magnet pull follows the exponential fit to the measured wheel data shown below. The friction value of 0.5 and three equally loaded wheels are assumptions, and tipping is ignored. The gap is drawn larger than real, and the 3D robot is a simplified model based on the photo."
+  alt: "3D wheeled robot climbing a vertical steel plate"
+hopper:
+  name: "Legs that suit their controller"
+  line: "Designing a legged robot's hardware and its control together instead of one after the other."
+  hint: "Pick a leg stiffness and a landing angle, then see how long it keeps running. The yellow band shows the pairs that work. Change the stiffness on its own and it falls until the angle changes too."
+  note: "A textbook spring-leg running model with a 1 m leg, 80 kg body and 5 m/s start, played at 70% speed. It is included to explain the idea. It is not the lab's code or results."
+  alt: "A bouncing spring-leg runner beside a map of stable designs"
+attitude:
+  name: "Which way is the quadrotor tilted?"
+  line: "State estimation and control for quadrotors at Cornell's GeoDesiC Lab."
+  hint: "The filter corrects its gyro with gravity and a compass. The faint outline is the real drone. Tap a drone to shove it, or turn the compass off and watch the heading drift while the tilt stays right."
+  note: "A textbook complementary filter, included to explain the problem. It is not the lab's code or results. The simulated gyro has an assumed limit of 250°/s, so a hard shove throws the estimate off for a moment."
+  alt: "Three quadrotors side by side: a filter's estimate, the real drone, and a gyro-only estimate"
+manta:
+  name: "Soft robotic manta ray"
+  line: "Silicone fins that bend with air pressure to swim like a manta ray."
+  hint: "Change the pressure and flapping speed, or steer by driving one fin harder than the other. The ΔP buttons hold the three actuator states shown in the photos below."
+  note: "The body, fins and actuators follow the prototype photo. Bend angles, swimming speed and turning are illustrative, not measured."
+  alt: "3D manta ray robot with blue flexible fins underwater"

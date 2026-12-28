@@ -1,6 +1,7 @@
 ---
 title: "Bio-Inspired Soft Robotic Manta Ray — SAIL Lab"
 excerpt: "Soft robotics manta ray, supervised by Tianlu Wang."
+demo: manta
 collection: research
 role: "Soft Robotics Research Assistant · SAIL Lab"
 dates: "May 2024 – May 2025"
@@ -32,14 +33,14 @@ header:
   teaser: portfolio/soft-fin.jpg
 ---
 
-{% include gallery.html %}
+I designed and iterated pectoral fin prototypes cast in Dragon Skin silicone from FDM-printed molds, then wrote the embedded software that drives their pneumatic actuation.
 
-**Role:** Soft Robotics Research Assistant · SAIL Lab &nbsp;|&nbsp; **When:** May 2024 – May 2025
+### How it works
 
-Designed and iterated pectoral fin prototypes cast in Dragon Skin silicone from FDM-printed molds, then wrote the embedded software that drives their pneumatic actuation.
+Each fin carries a soft actuator made of seven silicone cells on a flat strip. Raising the air pressure makes the cells swell and push against each other, which curls the fin down. Lowering it below the surrounding pressure lifts the fin slightly. Switching between the two makes the fin flap.
+
+### What I did
 
 * Designed iterative pectoral fin prototypes in Onshape, fabricated as FDM-printed molds cast in Dragon Skin silicone rubber
 * Wrote embedded C++ control software on Arduino to automate PWM-driven pneumatic servo actuation, enabling repeatable fin motion for lab testing
 * Built a Python tool that analytically computes the 3D magnetic field of an N52 magnet at arbitrary points, validated to >90% accuracy against a 3-axis magnetometer
-
-**Skills:** Soft robotics · Onshape · Arduino / C++ · Pneumatic actuation · Python

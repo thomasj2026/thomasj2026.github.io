@@ -1,12 +1,10 @@
 ---
 permalink: /terms/
 title: "Terms and Privacy Policy"
+layout: page
 modified: 2016-06-06
 published: false
 ---
-
-{% include base_path %}
-{% include toc %}
 
 ## Privacy Policy
 

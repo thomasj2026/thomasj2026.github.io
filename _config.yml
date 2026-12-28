@@ -261,14 +261,14 @@ defaults:
       path: ""
       type: pages
     values:
-      layout: single
+      layout: page
       author_profile: true
   # _teaching
   - scope:
       path: ""
       type: teaching
     values:
-      layout: single
+      layout: page
       author_profile: true
       share: false # no "Share on" bar on teaching pages, per Thomas's request
       comments: true
@@ -286,7 +286,7 @@ defaults:
       path: ""
       type: research
     values:
-      layout: single
+      layout: project
       author_profile: true
       share: false
   # _portfolio
@@ -294,7 +294,7 @@ defaults:
       path: ""
       type: portfolio
     values:
-      layout: single
+      layout: project
       author_profile: true
       share: false # no "Share on" bar on individual project pages, per Thomas's request
       comment: true

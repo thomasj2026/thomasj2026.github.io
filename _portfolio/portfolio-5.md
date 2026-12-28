@@ -1,6 +1,7 @@
 ---
 title: "Reticle-Handling Robot Arm — ASML"
 excerpt: "Restoring an ASML-donated Sankyo SR7150 reticle-handling robot for student use: controller power, legacy-software communication, ROS 2 control, and a safety light curtain."
+demo: curtain
 collection: portfolio
 role: "Mechatronics Engineer Intern · ASML"
 dates: "Aug 2026 – Dec 2026"
@@ -35,11 +36,13 @@ header:
   teaser: portfolio/asml-sr7150-arm.jpg
 ---
 
-{% include gallery.html %}
-
-**Role:** Mechatronics Engineer Intern · ASML &nbsp;|&nbsp; **When:** Aug 2026 – Dec 2026
-
 Worked on bringing an ASML-donated Sankyo SR7150 reticle-handling robot and its SC3150 controller back into service for future Cornell student use, as part of a five-person team, alongside vision-language-action (VLA) evaluation for reticle handling. The work spanned controller power, legacy software and communication, robot control, and machine safety.
+
+## How the light curtain works
+
+The curtain stops the robot when someone crosses it. It has to stand far enough away that the arm has stopped before a person can reach it. ISO 13855 sets that distance from how fast people approach, how long the robot takes to stop, and how far a hand can reach past the beams before they detect a body.
+
+## What the work covered
 
 * Restored power to the SC3150 controller with a custom power cable built to its 200/230 V, 6 A rating and checked for continuity against the controller's pin assignments
 * Set up a Windows XP virtual machine for the legacy Buzz2 and 3000SPWin software and established two-way serial communication with the controller, retrieving its configuration files and diagnostic records
@@ -47,5 +50,4 @@ Worked on bringing an ASML-donated Sankyo SR7150 reticle-handling robot and its 
 * Integrated a safety light curtain positioned to ISO 13855 (1.65 m preliminary separation distance), with concrete-weighted stands and a prototype PNP indicator circuit
 * Adapted VLAs from LIBERO to a 6-DOF UR5e manipulator for pick-and-place evaluation, with scripted-demonstration, data-conversion, and policy-serving pipelines
 
-**Skills:** ROS 2 · ros2_control · Serial communication · Electrical integration · Machine safety (ISO 13855) · VLA evaluation
 

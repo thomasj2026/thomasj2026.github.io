@@ -1,16 +1,9 @@
 ---
-layout: archive
+layout: studio
 title: "Projects"
 permalink: /portfolio/
-author_profile: true
+description: "Robotics projects by Thomas Istvan, each with a demo you can try in the browser."
 ---
-
-{% include base_path %}
-
-
-<div class="project-grid">
-{% for post in site.portfolio reversed %}
-  {% include archive-single.html type="grid" %}
-{% endfor %}
-</div>
-
+{% assign ps = site.portfolio | sort: "date" | reverse %}<section class="sec top" data-tone="dark"><h1>Projects</h1>
+<p class="lead" style="margin-bottom:40px">Each one has a demo that runs in your browser.</p>
+<div class="tiles mix">{% for p in ps %}{% include tile.html post=p %}{% endfor %}</div></section>

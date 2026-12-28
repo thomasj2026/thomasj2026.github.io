@@ -1,6 +1,7 @@
 ---
 title: "4-DOF Pick-and-Place Robot Arm — Lynxmotion AL5A"
 excerpt: "Inverse kinematics and straight-line trajectory control for a 4-DOF arm performing pick-and-place tasks."
+demo: arm
 collection: portfolio
 role: "ME 452 Course Project · University of Hawaiʻi at Mānoa"
 dates: "Aug 2025 – Dec 2025"
@@ -32,14 +33,15 @@ header:
   teaser: portfolio/al5a-arm-3d.png
 ---
 
-{% include gallery.html %}
-
-**Role:** ME 452 Course Project · University of Hawaiʻi at Mānoa &nbsp;|&nbsp; **When:** Aug 2025 – Dec 2025
-
 Programmed a [Lynxmotion AL5A](https://wiki.lynxmotion.com/info/wiki/lynxmotion/view/ses-v1/ses-v1-robots/ses-v1-arms/al5a-arm-rev-2-1/) 4-DOF robot arm (base, shoulder, elbow, wrist, plus a gripper) on an Arduino to pick up two blocks and place them at a drop-off location.
+
+## How it works
+
+The program gives the wrist a target position. The base angle comes straight from x and y. The shoulder, elbow and wrist then form a triangle with two known sides, 93 mm and 107 mm, so the shoulder and elbow angles have an exact solution. The wrist servo cancels the other two angles so the gripper keeps its pitch.
+
+## What I did
 
 * Derived closed-form inverse kinematics that map a target wrist position (x, y, z) to base, shoulder, and elbow angles, with the wrist servo set from the shoulder and elbow angles to hold the gripper's pitch constant
 * Moved the gripper along straight Cartesian lines by interpolating each move into 200 IK steps, giving smooth, constant-speed motion between the pick and place points
 * Analyzed the arm's workspace, manipulability, and Jacobian velocity and force behavior along the programmed path
 
-**Skills:** Arduino / C++ · Inverse kinematics · Jacobian analysis · Trajectory planning

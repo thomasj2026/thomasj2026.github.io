@@ -1,6 +1,7 @@
 ---
 title: "Graduate Research Assistant — Lamp Lighter Lab"
 excerpt: "Concurrent optimization of robotic hardware and control for bipedal and quadrupedal robots, supervised by Steve Heim."
+demo: hopper
 collection: research
 role: "Graduate Research Assistant · Lamp Lighter Lab"
 dates: "Nov 2026 – Present"
@@ -14,10 +15,8 @@ header:
   teaser: portfolio/lamp-lighter-lab-teaser.png
 ---
 
-{% include gallery.html %}
-
-**Role:** Graduate Research Assistant · [Lamp Lighter Lab](https://lamplighterlab.mae.cornell.edu/) &nbsp;|&nbsp; **When:** Nov 2026 – Present
-
 Working on concurrent optimization of robotic hardware and control for bipedal and quadrupedal robots, supervised by Steve Heim.
 
-**Skills:** Reinforcement learning · MuJoCo · PyTorch
+### Why design both together
+
+A robot's legs and its controller depend on each other. In the running model above, a stiffer leg needs a steeper landing angle to stay up, so the best controller for one leg makes another leg fall. Choosing the hardware first and tuning the controller afterwards can miss pairs that would have worked well. Concurrent optimization searches over both at the same time.

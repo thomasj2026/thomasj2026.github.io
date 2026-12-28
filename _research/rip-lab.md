@@ -1,6 +1,7 @@
 ---
 title: "Magnetic-Adhesion Climbing Robot — RIP Lab"
 excerpt: "Infrastructure inspection robot, supervised by A. Trimble."
+demo: climber
 collection: research
 role: "Mobile Robotics Research Assistant · RIP Lab"
 dates: "May 2024 – Jul 2026"
@@ -38,15 +39,16 @@ header:
   teaser: portfolio/climbing-robot.jpg
 ---
 
-{% include gallery.html %}
-
-**Role:** Mobile Robotics Research Assistant · RIP Lab &nbsp;|&nbsp; **When:** May 2024 – Jul 2026
-
 Designed and developed a 50-lb robot that inspects and climbs steel surfaces using magnetic adhesion, from the magnet geometry through the sensor-fusion software that keeps it stable.
+
+## How it holds on
+
+The magnets only have to press the wheels against the steel. On a wall, friction from that pressure carries the weight. On a ceiling, the magnets carry it directly. The pull drops quickly as the gap to the steel grows, as the pull-off test below shows, so magnet geometry matters.
+
+## What I did
 
 * Optimized magnetic-adhesion geometry in MATLAB and COMSOL FEA before fabrication to achieve stable vertical-surface operation, operating at speeds of 0.1 m/s.
 * Rapid-prototyped robotic parts such as sensor housings and caster wheels in Onshape, produced in-house via FDM and resin 3D printing
 * Built a Python/C++ ROS 2 pipeline that fuses dual 9-DOF IMU streams through an Extended Kalman Filter, visualized live in RViz2
 * Built a Python tool that monitors battery-enclosure temperature within 5% of a reference sensor across a full runtime cycle
 
-**Skills:** Onshape · COMSOL Multiphysics · MATLAB · ROS2 · EKF · Python

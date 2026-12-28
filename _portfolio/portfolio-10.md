@@ -16,13 +16,8 @@ header:
   teaser: portfolio/unitree-go2.jpg
 ---
 
-{% include gallery.html %}
-
-**Role:** MAE 5110 Course Project · Cornell University &nbsp;|&nbsp; **When:** Aug 2026 – Dec 2026
-
 Placeholder: a two-sentence overview of the problem and your approach.
 
 * Placeholder: first contribution, with a concrete result or metric
 * Placeholder: second contribution
 
-**Skills:** Reinforcement learning · MuJoCo · PyTorch · Dynamics

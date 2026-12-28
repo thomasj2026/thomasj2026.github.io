@@ -1,0 +1,27 @@
+---
+layout: studio
+---
+{% assign base_path = site.baseurl %}{% assign d = site.data.demos[page.demo] %}
+<section class="sec top" data-tone="dark" style="padding-bottom:clamp(40px,5vw,70px)">
+  <h1 style="font-size:clamp(36px,5.2vw,76px);max-width:17em">{{ d.name | default: page.title }}</h1>
+  <p class="lead">{{ d.line | default: page.excerpt }}</p>
+</section>
+{% if d %}<section class="sec" data-tone="dark" style="padding-top:0">
+  <div class="demo" data-demo="{{ page.demo }}" role="group" aria-label="Interactive demo: {{ d.name }}">
+    {% capture still %}/images/stills/{{ page.demo }}.jpg{% endcapture %}{% assign has_still = site.static_files | where: "path", still | first %}<div class="demo-view">{% if has_still %}<img src="{{ base_path }}{{ still }}" alt="{{ d.alt }}">{% endif %}</div>
+    <div class="demo-side"><p>{{ d.hint }}</p><div class="demo-controls"><noscript>The live demo needs JavaScript.</noscript></div></div>
+    <div class="demo-readouts"></div>
+  </div>
+  <p class="demo-note">{{ d.note }}</p>
+</section>{% elsif page.header.teaser %}<section class="sec" data-tone="dark" style="padding-top:0"><img class="wide" src="{{ base_path }}/images/{{ page.header.teaser }}" alt="{{ page.gallery[0].alt | escape }}"></section>{% endif %}
+<section class="sec" data-tone="light"><div class="two">
+  <dl class="facts"><div><dt>Role</dt><dd>{{ page.role }}</dd></div><div><dt>When</dt><dd>{{ page.dates }}</dd></div>{% if page.tech %}<div><dt>Tools and methods</dt><dd>{{ page.tech | join: ", " }}</dd></div>{% endif %}{% if d.repo %}<div><dt>Code</dt><dd><a href="https://github.com/thomasj2026/{{ d.repo }}">{{ d.repo }} on GitHub</a></dd></div>{% endif %}</dl>
+  <div class="prose">{{ content }}</div>
+</div></section>
+{% assign n = 0 %}{% for g in page.gallery %}{% if g.file %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}{% if n > 0 %}<section class="sec" data-tone="light" style="padding-top:0">
+  <h2>{{ page.gallery_title | default: "Photos and figures" }}</h2>
+  <div class="shots" tabindex="0" role="region" aria-label="Photos and figures, scrolls sideways">{% for g in page.gallery %}{% if g.file %}<figure><button type="button" aria-label="Enlarge image {{ forloop.index }}"><img src="{{ base_path }}/images/portfolio/{{ g.file }}" alt="{{ g.alt | escape }}" loading="lazy"></button>{% if g.caption %}<figcaption>{{ g.caption }}</figcaption>{% endif %}</figure>{% endif %}{% endfor %}</div>
+  <dialog class="zoom" aria-label="Enlarged image"><img src="data:," alt=""><p></p><div><button type="button" class="prev">Previous</button><button type="button" class="next">Next</button><button type="button" class="close">Close</button></div></dialog>
+</section>{% endif %}
+{% assign all = site.portfolio | concat: site.research | where_exp: "p", "p.published != false" | sort: "date" | reverse %}{% assign nx = all[0] %}{% assign hit = false %}{% for p in all %}{% if hit %}{% assign nx = p %}{% break %}{% endif %}{% if p.url == page.url %}{% assign hit = true %}{% endif %}{% endfor %}
+<section class="sec" data-tone="dark"><a class="next" href="{{ base_path }}{{ nx.url }}"><small>Next project</small><h2>{{ site.data.demos[nx.demo].name | default: nx.title }}</h2></a></section>

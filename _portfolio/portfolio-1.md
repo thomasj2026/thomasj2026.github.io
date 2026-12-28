@@ -1,6 +1,7 @@
 ---
 title: "Autonomous Surface Vessel — Team Kanaloa"
 excerpt: "A 400-lb self-righting unmanned surface vessel built for littoral zone surveying."
+demo: vessel
 collection: portfolio
 role: "Lead Systems Engineer · Team Kanaloa"
 dates: "Aug 2025 – May 2026"
@@ -73,10 +74,6 @@ header:
   teaser: portfolio/kanaloa-usv.jpg
 ---
 
-{% include gallery.html %}
-
-**Role:** Lead Systems Engineer · Team Kanaloa &nbsp;|&nbsp; **When:** Aug 2025 – May 2026
-
 Designed and built a 400-lb unmanned surface vessel with a self-righting hull, then wrote the software that let it navigate on its own for the RobotX competition.
 
 * Ran comparative FEA across hull composite layups (XPS foam core, 10oz fiberglass, marine-grade epoxy) to hit a factor of safety of 5 in 4-foot wave conditions
@@ -85,4 +82,9 @@ Designed and built a 400-lb unmanned surface vessel with a self-righting hull, t
 * Implemented an Extended Kalman Filter that fuses GPS, IMU, and wheel-encoder measurements with RTCM correction for centimeter-level real-time localization
 * Wrote low-level ROS2 drivers and hardware interfaces (I2C, UART, SPI, USB) to bring the vessel's sensors and electronics online
 
-**Skills:** FEA · ROS2 · C++ · EKF · PID control · Sensor Fusion · Gazebo
+## How it works
+
+Two thrusters sit side by side at the stern. Running them at different speeds turns the vessel. A ROS 2 node takes a velocity command and drives the port and starboard motor controllers.
+
+GPS and IMU data are fused through a local and a global EKF. In the demo above, the controller steers with a filter's estimate, not the true position. When GPS is lost, small errors add up and the vessel heads for the wrong place.
+

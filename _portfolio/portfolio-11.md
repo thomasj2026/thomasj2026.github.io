@@ -1,6 +1,7 @@
 ---
 title: "Modeling the Compliance of a 95A TPU FDM 3D-Printed Wheel"
 excerpt: "An analytical thin-ring model of a 3D-printed magnetic wheel, validated against COMSOL to within 6% mean error."
+demo: wheel
 collection: portfolio
 role: "ME 671 Course Project · University of Hawaiʻi at Mānoa"
 dates: "Jan 2026 – May 2026"
@@ -35,14 +36,15 @@ header:
   teaser: portfolio/tpu-wheel-teaser.jpg
 ---
 
-{% include gallery.html %}
-
-**Role:** ME 671 Course Project · University of Hawaiʻi at Mānoa &nbsp;|&nbsp; **When:** Jan 2026 – May 2026
-
 Built a simplified analytical model to predict how a 3D-printed magnetic-adhesion wheel deforms under robot weight and magnet loads, so wheel geometry can be tuned without relying on expensive FEA software.
+
+## How it works
+
+The model treats the rim as a thin elastic ring and the spokes as springs spread evenly around it. The ground pushes on a small patch at the bottom, and in the second load case the magnets pull on either side of it. A Fourier series turns that load into a sum of simple wave shapes, each with an exact solution, and adding them up gives the deformed rim.
+
+## What I did
 
 * Modeled the rim as a thin elastic ring on a Winkler foundation, with the spokes lumped into an equivalent radial stiffness, and solved the patch-loaded ring analytically with a Fourier series
 * Validated against COMSOL for two load cases (robot weight only, and robot weight plus magnet loads); the corrected model matched COMSOL with 5.6% and 4.5% mean error
 * Swept spoke count, spoke width, and rim thickness to show that spoke geometry dominates wheel compliance while rim thickness has little effect
 
-**Skills:** MATLAB · COMSOL Multiphysics · Analytical modeling · Fourier series · Euler–Bernoulli beam theory

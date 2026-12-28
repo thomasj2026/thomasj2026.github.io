@@ -1,0 +1,31 @@
+{% assign base_path = site.baseurl %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% include seo.html %}{% assign base_path = site.baseurl %}
+<meta name="theme-color" content="#06182a">
+<link rel="icon" type="image/svg+xml" href="{{ base_path }}/images/favicon.svg">
+<link rel="preload" href="{{ base_path }}/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ base_path }}/assets/css/interactive.css">
+<script type="module" src="{{ base_path }}/assets/js/interactive/site.js"></script>
+<noscript><style>.flight{height:auto}.pin{position:static;height:auto;padding:120px var(--gut)}.beat{position:static;margin-bottom:60px}</style></noscript>
+</head>
+<body data-base="{{ base_path }}">
+<a class="skip" href="#main">Skip to content</a>
+{% assign about_child = false %}{% if page.url contains '/teaching/' or page.url contains '/travel/' %}{% assign about_child = true %}{% endif %}<header class="bar" data-on="dark">
+  <a class="me" href="{{ base_path }}/">Thomas Istvan</a>
+  <button type="button" class="burger" aria-expanded="false" aria-controls="tabs" aria-label="Menu"><i></i><i></i></button>
+  <nav class="tabs" id="tabs" aria-label="Main">{% for link in site.data.navigation.main %}<a href="{{ base_path }}{{ link.url }}"{% unless link.url contains '.pdf' %}{% if page.url contains link.url or about_child and link.url == '/about/' %} aria-current="page"{% endif %}{% endunless %}>{{ link.title }}</a>{% endfor %}</nav>
+</header>
+<main id="main">
+{{ content }}
+</main>
+<footer class="sec foot" data-tone="dark" id="contact">
+  <h2>Contact</h2>
+  <p class="mail"><a href="mailto:{{ site.author.email }}">{{ site.author.email }}</a></p>
+  <ul><li><a href="https://github.com/{{ site.author.github }}">GitHub</a></li><li><a href="https://www.linkedin.com/in/{{ site.author.linkedin }}">LinkedIn</a></li><li><a href="{{ base_path }}{{ site.author.cv }}">Resume</a></li><li><a href="{{ base_path }}/about/">About</a></li><li><a href="{{ base_path }}/travel/">Travel</a></li></ul>
+  <p class="fine">The vessel hull and propellers are the project's own simulation mesh. The other robots are simplified illustrations. All demos run live in your browser. Built with Jekyll and three.js.</p>
+</footer>
+</body>
+</html>

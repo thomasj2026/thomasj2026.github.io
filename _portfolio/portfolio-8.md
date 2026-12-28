@@ -1,6 +1,7 @@
 ---
 title: "Distributed Invariant EKF for Drone Swarm State Estimation"
 excerpt: "A distributed invariant EKF on SE₂(3) for four-quadrotor cooperative localization with one GPS, under communication delay and packet loss."
+demo: swarm
 collection: portfolio
 role: "MAE 6870 Course Project · Cornell University"
 dates: "Aug 2026 – Dec 2026"
@@ -50,10 +51,6 @@ header:
   teaser: portfolio/dinekf-fig1.png
 ---
 
-{% include gallery.html %}
-
-**Role:** MAE 6870 Course Project · Cornell University &nbsp;|&nbsp; **When:** Aug 2026 – Dec 2026
-
 Characterized a distributed invariant extended Kalman filter (DInEKF) on SE₂(3) against a conventional distributed error-state EKF for four quadrotors that localize cooperatively when only one of them has GPS. Tested both filters under sensor noise, communication delay, jitter, and packet loss.
 
 * Simulated four Crazyflie quadrotors in PyBullet with IMU, RTK GPS (anchor only), UWB range, and camera bearing models, and a network with delay, jitter, packet loss, and FIFO ordering
@@ -62,4 +59,12 @@ Characterized a distributed invariant extended Kalman filter (DInEKF) on SE₂(3
 * The DInEKF never diverged in 720 trials and settled within 2.6 s, while the DEKF diverged in 42.9% of trials and failed at every initial heading error of 150° and above
 * In closed-loop formation flight at 200 ms delay, Transport cut formation error from 20.0 cm (delay ignored) to 4.6 cm, against 3.0 cm with ground truth
 
-**Skills:** Lie groups · Invariant EKF · Covariance intersection · PyBullet · Python
+## How it works
+
+Drone 0 has GPS. The others measure where their neighbors are relative to themselves and combine that with the position each neighbor sends by radio. That message describes the past by the time it arrives. The project compares four ways to handle it:
+
+* **Ignore:** use the old position as if it were current
+* **Discard:** drop messages older than a set limit
+* **Replay:** go back to the time the message was sent, fuse it there, and rerun every later step
+* **Transport:** compute the correction at the send time and carry it forward in closed form, with no rerun
+
