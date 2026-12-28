@@ -63,7 +63,7 @@ diffuseColor.rgb*=(.84+.32*n3(vO*5.))*(1.-.35*wet);
 }
 export async function vessel() { // hull, mast and propellers from the project's CAD; bolts, dry box and cable added from the photo
   const g = new THREE.Group(), c = new THREE.Vector3(); g.props = [];
-  const [groups, mark] = await Promise.all([loadCad('ripc-vessel.bin'), new THREE.TextureLoader().loadAsync(new URL('../../../models/kanaloa-mark.png', import.meta.url).href)]); mark.anisotropy = 8;
+  const [groups, mark] = await Promise.all([loadCad('ripc-vessel.bin'), new THREE.TextureLoader().loadAsync(new URL('../../../models/kanaloa-mark.png' + new URL(import.meta.url).search, import.meta.url).href)]); mark.anisotropy = 8;
   g.u = { uWet: { value: .2 }, uLine: { value: -9 }, uMark: { value: mark } }; // uWet 0..1: how freshly soaked the hull is; uLine: height of the water around it
   const paint = skin(g.u), dark = look.rubber('#14181a', { roughness: .7 }), motor = look.anodized({ color: '#2a3036', side: THREE.DoubleSide }), alu = look.aluminium({ side: THREE.DoubleSide }), mast = look.plastic('#7d9490', { roughness: .42 }), bronze = look.brass({ color: '#a8803c', roughness: .36, side: THREE.DoubleSide });
   const finish = [motor, dark, bronze, alu, bronze, paint, null, alu, paint, mast]; dark.side = THREE.DoubleSide;

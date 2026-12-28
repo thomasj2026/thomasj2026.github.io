@@ -7,8 +7,9 @@
 <meta name="theme-color" content="#06182a">
 <link rel="icon" type="image/svg+xml" href="{{ base_path }}/images/favicon.svg">
 <link rel="preload" href="{{ base_path }}/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{{ base_path }}/assets/css/interactive.css">
-<script type="module" src="{{ base_path }}/assets/js/interactive/site.js"></script>
+<link rel="stylesheet" href="{{ base_path }}/assets/css/interactive.css?v={{ site.time | date: "%s" }}">
+{% comment %} A new address for every script on each build, so browsers never mix old and new files. {% endcomment %}{% assign v = site.time | date: "%s" %}<script type="importmap">{"imports":{ {% assign first = true %}{% for f in site.static_files %}{% if f.path contains "/assets/js/interactive/" and f.extname == ".js" %}{% unless first %},{% endunless %}{% assign first = false %}"{{ base_path }}{{ f.path }}":"{{ base_path }}{{ f.path }}?v={{ v }}"{% endif %}{% endfor %} }}</script>
+<script type="module" src="{{ base_path }}/assets/js/interactive/site.js?v={{ v }}"></script>
 <noscript><style>.flight{height:auto}.pin{position:static;height:auto;padding:120px var(--gut)}.beat{position:static;margin-bottom:60px}</style></noscript>
 </head>
 <body data-base="{{ base_path }}">

@@ -3,7 +3,7 @@ title: "Vision-Language-Action Models for 6-DOF Arms using LIBERO"
 excerpt: "A LIBERO simulation framework that runs, collects data for and evaluates vision-language-action policies on a 6-DOF UR5e instead of the 7-DOF Franka Panda."
 demo: vla
 collection: portfolio
-role: "Simulation and robot learning"
+role: "Mechatronics Engineer Intern · ASML"
 dates: "Fall 2026"
 tech: ["Python", "LIBERO", "robosuite / MuJoCo", "LeRobot / SmolVLA", "Inverse kinematics"]
 date: 2026-11-08
@@ -18,7 +18,7 @@ header:
   teaser: portfolio/vla-scene.jpg
 ---
 
-LIBERO is a simulation benchmark for robot policies that follow written instructions. It is wired to one arm, the 7-DOF Franka Panda. This framework runs its tasks with a 6-DOF arm, a UR5e by default, collects demonstrations for that arm, and evaluates vision-language-action (VLA) policies on it.
+Part of my ASML internship was evaluating vision-language-action (VLA) policies for a UR5e. LIBERO is a simulation benchmark for robot policies that follow written instructions. It is wired to one arm, the 7-DOF Franka Panda. This framework runs its tasks with a 6-DOF arm, a UR5e by default, collects demonstrations for that arm, and evaluates VLA policies on it.
 
 ## How it works
 
@@ -46,4 +46,4 @@ The scripted expert succeeded in 23 of 50 episodes on LIBERO Spatial, 9 of 50 on
 * Tall, light bottles and cans tip over during the approach, because the gripper has only a few millimeters of clearance around them
 * Only successful runs are saved as demos, so a low rate means more attempts, not bad data
 
-VLA evaluation for reticle handling also comes up in the [reticle-handling robot arm project]({{ site.baseurl }}/portfolio/portfolio-5/).
+The other half of the internship was bringing a [reticle-handling robot arm]({{ site.baseurl }}/portfolio/portfolio-5/) back into service.

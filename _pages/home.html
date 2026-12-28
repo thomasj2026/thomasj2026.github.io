@@ -13,4 +13,4 @@ layout: studio
 </div></section>
 <section class="sec" id="projects" data-tone="dark"><h2>Projects</h2><div class="tiles mix">{% assign ps = site.portfolio | sort: "date" | reverse %}{% for p in ps %}{% if p.demo %}{% include tile.html post=p %}{% endif %}{% endfor %}</div></section>
 <section class="sec" data-tone="light"><h2>Research</h2><div class="tiles">{% assign rs = site.research | sort: "date" | reverse %}{% for p in rs %}{% include tile.html post=p %}{% endfor %}</div></section>
-<script type="module" src="{{ base_path }}/assets/js/interactive/home.js"></script>
+<script type="module" src="{{ base_path }}/assets/js/interactive/home.js?v={{ site.time | date: "%s" }}"></script>

@@ -48,6 +48,6 @@ The curtain stops the robot when someone crosses it. It has to stand far enough 
 * Set up a Windows XP virtual machine for the legacy Buzz2 and 3000SPWin software and established two-way serial communication with the controller, retrieving its configuration files and diagnostic records
 * Migrated the SC3000/SR7150 robot from legacy software to ROS 2, implementing hardware interfaces, trajectory control, and state feedback in ros2_control
 * Integrated a safety light curtain positioned to ISO 13855 (1.65 m preliminary separation distance), with concrete-weighted stands and a prototype PNP indicator circuit
-* Adapted VLAs from LIBERO to a 6-DOF UR5e manipulator for pick-and-place evaluation, with scripted-demonstration, data-conversion, and policy-serving pipelines
+* [Adapted VLAs from LIBERO]({{ site.baseurl }}/portfolio/portfolio-15/) to a 6-DOF UR5e manipulator for pick-and-place evaluation, with scripted-demonstration, data-conversion, and policy-serving pipelines
 
 

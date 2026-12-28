@@ -48,7 +48,7 @@ Before Cornell, I graduated **Summa Cum Laude** from the University of Hawai'i a
 <div class="body" markdown="1">
 
 Aug 2026
-: Began as a Mechatronics Engineer Intern at ASML, migrating an industrial robot arm to ROS 2 and evaluating vision-language-action (VLA) policies on a UR5e.
+: Began as a Mechatronics Engineer Intern at ASML, migrating an industrial robot arm to ROS 2 and evaluating [vision-language-action (VLA) policies on a UR5e]({{ site.baseurl }}/portfolio/portfolio-15/).
 
 Aug 2026
 : Started as a Teaching Assistant for MAE 3260 (System Dynamics) at Cornell.

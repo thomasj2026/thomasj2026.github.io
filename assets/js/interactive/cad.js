@@ -3,7 +3,7 @@
 import { THREE } from './stage.js';
 const base = new URL('../../models/', import.meta.url), up4 = n => n + (4 - n % 4) % 4;
 export async function loadCad(file, crease = .6) {
-  const res = await fetch(base + file); if (!res.ok) throw new Error(file + ' ' + res.status);
+  const res = await fetch(base + file + new URL(import.meta.url).search); if (!res.ok) throw new Error(file + ' ' + res.status);
   const b = await res.arrayBuffer(), hl = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))); let o = 4 + hl;
   return h.groups.map(g => {
     const q = new Int16Array(b, o, g.nv * 3); o += up4(g.nv * 6); const A = g.nv > 65535 ? Uint32Array : Uint16Array, ix = new A(b, o, g.ni); o += up4(g.ni * A.BYTES_PER_ELEMENT);

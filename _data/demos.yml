@@ -30,8 +30,8 @@ arm:
 wheel:
   name: "A 3D-printed wheel that flexes"
   line: "A fast analytical model of how a flexible wheel deforms, checked against finite element analysis."
-  hint: "A tensile tester pulls the axle up while magnets hold the rim on a steel plate. The wheel stretches until they let go. Load on the contact patch is how hard the magnets under the axle can hold. Weight and magnets adds a magnet on each side. Move the crosshead yourself, and drag the view to look around."
-  note: "This is a simulation, and the chart is not measured data. It solves the project's ring equation with the same 150-term series and soft rubber, with the pull reversed, so forces are only a few newtons. One factor scales the baseline wheel to the average COMSOL deflection at 3000 Pa, about 2.4 mm. Once the rim lifts, I assume a quarter of the magnet pull is left. It then fades with the gap at the rate fitted to the pull-off test on the climbing robot page. The spring-back is slowed down and its damping is assumed. The machine, grips and fork are modeled from lab photos, and the magnets are illustrative."
+  hint: "A tensile tester pulls the axle up while magnets hold the rim on a steel plate. The wheel stretches until they let go. The dots are a lab test of an 85A wheel. Load on the contact patch is how hard the magnets under the axle can hold. Weight and magnets adds a magnet on each side. Move the crosshead yourself, and drag the view to look around."
+  note: "The dots are measured and the yellow line is simulated. In the test, three runs lowered an 85A wheel onto a steel plate until the magnets snapped on at 379 to 389 N, then kept going while the wheel relaxed. The simulation solves the project's ring equation, with its stiffness, peak force and pull at a distance scaled to that test. The test never pulled the wheel off, so letting go at the snap-on force is an assumption, and a real wheel may hold longer. Effects of the sliders come from the model, not from tests. The stretch before the lowest measured point is extended in a straight line. The spring-back is slowed down. The machine, grips and fork are modeled from lab photos, and the magnets are illustrative."
   alt: "3D tensile tester pulling a black spoked wheel up from a steel plate while magnets in its rim hold on"
 curtain:
   name: "Reticle-handling robot arm"
@@ -65,7 +65,7 @@ manta:
   alt: "Soft manta ray robot with a cream body, blue silicone fins and two air lines, flapping underwater"
 vla:
   name: "Robot arm that follows instructions"
-  line: "A simulation framework for running, training and testing vision-language-action policies on 6-DOF arms."
+  line: "A simulation framework from my ASML internship for running, training and testing vision-language-action policies on 6-DOF arms."
   hint: "Pick an instruction and the arm carries it out. Drag the bowl, the plate or a box and it adjusts. The panel shows what a policy gets, two camera images and a sentence, and the 7 numbers it has to send back."
   note: "A scripted controller drives this arm. No neural network is running, and nothing here is a policy result. It follows the same steps as the scripted expert in the repo and sends actions in the same format. The instructions come from LIBERO tasks. The objects are simplified shapes that stay fixed in the gripper once grasped, and arm speed is an assumed value. UR5e and Robotiq 2F-85 meshes are simplified from MuJoCo Menagerie (BSD-3-Clause and BSD-2-Clause)."
   alt: "A UR5e robot arm lowering a black bowl over a plate, with two camera views and action bars below"
