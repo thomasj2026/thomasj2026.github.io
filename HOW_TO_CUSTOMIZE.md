@@ -43,12 +43,12 @@ To add a demo:
 1. Write `assets/js/interactive/demos/<key>.js`. Copy a short existing one to start. It exports one function that receives the demo box.
 2. Add a `<key>:` entry to `_data/demos.yml`.
 3. Add `demo: <key>` to the project file.
-4. Save a picture of it as `images/stills/<key>.jpg`. It shows on the tile and when the demo cannot run. Without it the teaser photo is used on the tile.
+4. Save a picture of it as `images/stills/<key>.jpg`. It shows on the tile until the video loads, and when the demo cannot run. A short video in `images/clips/<key>.mp4` plays on the tile, and hovering shows the teaser photo. Without it the teaser photo is used on the tile.
 
 
 ## Replace a 3D model
 
-The robots are built in `assets/js/interactive/models.js`, one function each (`vessel`, `quad`, `arm`, `climber`, `manta`). To use your own mesh, replace what the function adds to its group and keep the function's name and the parts it exposes, such as `g.wheels` or `g.pose`, because the demos move them. Model files go in `assets/models/`. The same models appear in the home page scene.
+Each robot has its own file in `assets/js/interactive/models/`, such as `vessel.js` or `climber.js`. Shared finishes (metal, rubber, 3D print) are in `assets/js/interactive/looks.js`. To use your own mesh, replace what the function adds to its group and keep the function's name and the parts it exposes, such as `g.wheels` or `g.pose`, because the demos move them. Model files go in `assets/models/`. The same models appear in the home page scene.
 
 ## Where things live
 

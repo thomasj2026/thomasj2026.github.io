@@ -1,17 +1,27 @@
 // Closed-form IK for the AL5A, straight-line moves in 200 steps like the Arduino program.
 // Targets are wrist positions (x forward, y left, z above the shoulder), 1 unit = 100 mm.
 import { THREE, C, stage3d, loop, controls, line, lerp, clamp } from '../stage.js';
+import { look, rbox } from '../looks.js';
 import { arm, part } from '../models.js';
+import { board, paintOn, wires, wood } from '../models/arm.js';
+// Workbench: plank top, a cutting mat with a 10 mm grid, the controller board and its cables.
+function bench(scene) {
+  const g = new THREE.Group(), edge = look.plastic('#8f6a43', { roughness: .6, bumpMap: null }), top = look.plastic('#ffffff', { map: wood(30, 52), roughness: .55, clearcoat: .2, clearcoatRoughness: .5, bumpMap: null }), W = 460, D = 440, k = 3;
+  const mat = paintOn(W * k, D * k, (x, w, h) => { x.fillStyle = '#1f4a4c'; x.fillRect(0, 0, w, h); for (let i = 1; i < 45; i++) { x.strokeStyle = i % 5 ? 'rgba(200,232,226,.13)' : 'rgba(200,232,226,.34)'; x.lineWidth = i % 5 ? 1.5 : 2.5; const p = i * 10 * k; x.beginPath(); if (i < 46) { x.moveTo(p, 10 * k); x.lineTo(p, h - 10 * k); } if (i < 44) { x.moveTo(10 * k, p); x.lineTo(w - 10 * k, p); } x.stroke(); } x.strokeStyle = 'rgba(200,232,226,.5)'; x.lineWidth = 3; x.strokeRect(10 * k, 10 * k, w - 20 * k, h - 20 * k); });
+  g.add(part(rbox(8.4, .34, 7, .03, 3), [edge, edge, top, edge, edge, edge], [.35, -.195, 0]), part(rbox(W / 100, .024, D / 100, .008), [1, 2, 3, 4, 5, 6].map((_, i) => look.rubber(i === 2 ? '#ffffff' : '#1f4a4c', i === 2 ? { map: mat, roughness: .75, bumpScale: .12 } : { bumpMap: null })), [1.35, -.0125, 0]));
+  const b = board(); b.position.set(-1.62, -.025, .62); b.rotation.y = .5; g.add(b); const P = (...a) => new THREE.Vector3(...a);
+  [[[-.575, .15, 0], [-.74, .09, .02], [-.95, .0, .2], [-1.25, .0, .28], [-1.46, .12, .33], [-1.6, .19, .37], [-1.63, .11, .43]], [[-.575, .13, .03], [-.72, .05, .1], [-.9, .0, .34], [-1.15, .0, .5], [-1.32, .1, .43], [-1.47, .19, .42], [-1.52, .11, .5]]].forEach(p => { const w = wires(40); w.set(p.map(q => P(...q))); g.add(w); });
+  const usb = new THREE.CatmullRomCurve3([P(-1.95, .087, .33), P(-2.2, .06, .2), P(-2.5, .005, -.1), P(-2.6, .005, -.8), P(-3.3, .005, -1.6), P(-4.2, -.3, -1.9)]); g.add(part(new THREE.TubeGeometry(usb, 60, .022, 8), look.rubber('#1a1d20', { bumpMap: null })), part(rbox(.16, .075, .11, .012), look.plastic('#17191b'), [-1.99, .087, .305], [0, .5, 0])); scene.add(g);
+}
 export default async function (root) {
-  const s = stage3d(root, { dist: 6.3, el: .4, az: .8, target: [.5, .78, .1], min: 3, max: 12, bg: '#0c2a3c' }), ui = controls(root), A = arm(); s.scene.add(A); await A.ready;
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(3.2, 72).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#17465c', roughness: .9 })); floor.receiveShadow = true; s.scene.add(floor);
-  const G = new THREE.PolarGridHelper(3.2, 12, 6, 72, '#2f718a', '#20596f'); G.position.y = .003; s.scene.add(G);
+  const s = stage3d(root, { dist: 5.6, el: .38, az: .8, target: [.55, .62, .12], min: 2, max: 12, bg: '#0a1822' }), ui = controls(root), A = arm(); s.scene.add(A); await A.ready;
+  bench(s.scene);
   const L = A.L, h0 = A.shoulder, MAX = L[0] + L[1] - .012, H = .24, LOW = H / 2 + L[2] - h0; // LOW: wrist height with a held block on the floor
   // Half ring at the wrist's height: how far the arm can reach from there.
   const reach = new THREE.Mesh(new THREE.RingGeometry(.994, 1, 96, 1, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.sun, transparent: true, opacity: .55, side: THREE.DoubleSide })); s.scene.add(reach);
   const yaw = p => Math.atan2(p[1], p[0]), home = [[1.35, .85], [1.55, -.25]], bin = [.35, -1.45];
-  const blocks = [C.coral, C.sun].map(c => { const m = part(new THREE.BoxGeometry(H, H, H), new THREE.MeshStandardMaterial({ color: c, roughness: .5 })); m.vy = 0; return m; });
-  const pad = new THREE.Mesh(new THREE.CircleGeometry(.36, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.mint, transparent: true, opacity: .35 })); pad.position.set(bin[0], .008, -bin[1]); s.scene.add(...blocks, pad);
+  const blocks = ['#e2542f', '#f0aa1c'].map(c => { const m = part(rbox(H, H, H, .012, 2), look.printed(c, { roughness: .5 })); m.vy = 0; return m; });
+const pad = new THREE.Mesh(new THREE.PlaneGeometry(.62, .62).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: paintOn(256, 256, g => { g.strokeStyle = '#5fd6b4'; g.lineWidth = 9; g.setLineDash([34, 17]); g.strokeRect(12, 12, 232, 232); }), transparent: true, opacity: .8 })); pad.position.set(bin[0], .012, -bin[1]); pad.rotation.y = yaw(bin); s.scene.add(...blocks, pad);
   const knob = new THREE.Mesh(new THREE.SphereGeometry(.1, 24, 16), new THREE.MeshBasicMaterial({ color: C.sun, depthTest: false, transparent: true, opacity: .95 })); knob.renderOrder = 5; s.scene.add(knob);
   const tr = line(C.sun, 900, .8); s.scene.add(tr);
 

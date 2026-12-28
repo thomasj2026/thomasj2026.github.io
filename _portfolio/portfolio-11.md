@@ -40,7 +40,7 @@ Built a simplified analytical model to predict how a 3D-printed magnetic-adhesio
 
 ## How it works
 
-The model treats the rim as a thin elastic ring and the spokes as springs spread evenly around it. The ground pushes on a small patch at the bottom, and in the second load case the magnets pull on either side of it. A Fourier series turns that load into a sum of simple wave shapes, each with an exact solution, and adding them up gives the deformed rim.
+The model treats the rim as a thin elastic ring and the spokes as springs spread evenly around it. The ground pushes on a small patch at the bottom, and in the second load case the magnets pull on either side of it. A Fourier series turns that load into a sum of simple wave shapes, each with an exact solution, and adding them up gives the deformed rim. The demo above runs the same equation in reverse, pulling the wheel up while magnets hold its rim to a plate.
 
 ## What I did
 

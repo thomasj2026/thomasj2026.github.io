@@ -84,6 +84,8 @@ Designed and built a 400-lb unmanned surface vessel with a self-righting hull, t
 
 ## How it works
 
+The hull is self-righting. Its heavy parts sit low, so when it rolls over, its weight pulls it back upright. It swings past upright a few times before it settles. You can try this in the demo above.
+
 Two thrusters sit side by side at the stern. Running them at different speeds turns the vessel. A ROS 2 node takes a velocity command and drives the port and starboard motor controllers.
 
 GPS and IMU data are fused through a local and a global EKF. In the demo above, the controller steers with a filter's estimate, not the true position. When GPS is lost, small errors add up and the vessel heads for the wrong place.

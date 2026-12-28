@@ -1,6 +1,8 @@
 // Two cars follow the same lead vehicle: one at a fixed cruise speed, one choosing among 11 accelerations over a 3 s
 // horizon by expected uncertainty, speed, effort and gap, like the planner in the project. Simplified to one lane.
-import { C, canvas2d, loop, controls, text, gauss, clamp, lerp } from '../stage.js';
+import { THREE, C, stage3d, loop, controls, text, gauss, clamp } from '../stage.js';
+import { car } from '../models/car.js';
+import { street, signal, dusk, glowing } from '../models/street.js';
 const NCAND = 11, H = 3, h = .5, KMH = 3.6, CRUISE = 20 / KMH, VMAX = 30 / KMH, GREEN = 38, RED = 14, KEEP = 60, WARM = 75, RATE = 2;
 
 export const r50 = fog => 25 - 14 * fog; // range at which half the sweeps still detect the lead
@@ -46,52 +48,93 @@ export function step(s, dt, fog) {
 }
 export const share = c => c.hist.reduce((n, q) => n + q[2], 0) / c.hist.length;
 
+// Where the lead will stop for the next red light, so the light can stand there. It is only scenery: the lead obeys the clock.
+const LEAD = 3.85, CYCLE = GREEN + RED;
+function nextStop(s) {
+  const q = { t: s.t, sweep: -1e9, brake: s.brake, lead: { ...s.lead }, cars: [] }; let n = Math.floor(s.t / CYCLE); if (s.t % CYCLE > GREEN) n++;
+  while (q.t < n * CYCLE + GREEN || q.lead.v > .05) step(q, 1 / 30, 0); return { n, x: q.lead.x + LEAD + 1.6 };
+}
+
+// LiDAR: 32 beams from 30° below to 10° above level, cast against the road, boxes for the street and a slab model of the lead car.
+const BEAMS = 32, SPOKES = 300, REACH = 50, EYE = 1.76, BACK = 2.7; // the sensor sits BACK metres behind the front bumper
+const hull = [ // half-spaces [nx, ny, nz, d] about the rear bumper: body, then cabin
+  [[-1, 0, 0, 0], [1, 0, 0, LEAD], [0, 1, 0, .97], [0, -1, 0, -.2], [0, 0, 1, .82], [0, 0, -1, .82], [-.35, 0, .94, .72], [-.35, 0, -.94, .72], [.6, .8, 0, 2.62]],
+  [[0, 1, 0, 1.53], [0, -1, 0, -.9], [0, .37, .93, 1.08], [0, .37, -.93, 1.08], [-.76, .65, 0, .63], [.47, .88, 0, 2.27]]];
+function hit(dx, dy, dz, gap, boxes) { // nearest return as [range, kind, speed]; kind 1 is the lead
+  let r = dy < 0 ? -EYE / dy : 1e9, kind = 0, go = 0, soft = 0; const lead = gap + BACK;
+  for (const b of boxes) { let t0 = 0, t1 = r, a, c; a = (b[0] + BACK) / dx; c = (b[1] + BACK) / dx; if (a > c) [a, c] = [c, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, c); a = b[3] / dz; c = b[4] / dz; if (a > c) [a, c] = [c, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, c); if (t0 >= t1) continue; a = (b[5] - EYE) / dy; c = (b[2] - EYE) / dy; if (a > c) [a, c] = [c, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, c); if (t0 < t1 && t0 > .5) { r = t0; go = b[6]; soft = b[7]; } }
+  if (dx > 0) for (const h of hull) { let t0 = 0, t1 = r; for (const [a, b, c, d] of h) { const n = a * dx + b * dy + c * dz, k = d + a * lead - b * EYE; if (Math.abs(n) < 1e-9) { if (k < 0) t1 = -1; continue; } const t = k / n; if (n < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); } if (t0 < t1 && t0 > .5) { r = t0; kind = 1; } }
+  return [r, kind, go, soft];
+}
+const ramp = [[.19, .28, .95], [.1, .72, 1], [.15, .95, .62], [.75, .95, .2], [1, .62, .12], [.95, .2, .12]].map(c => new THREE.Color().setRGB(...c, THREE.SRGBColorSpace)), byHeight = (y, out) => { const u = clamp(y / 4, 0, .999) * 5, i = u | 0; return out.lerpColors(ramp[i], ramp[i + 1], u - i); };
+function cloud() { // one spinning sensor; points on moving cars are carried along until the head comes round again
+  const n = BEAMS * SPOKES, p = new Float32Array(n * 3).fill(-99), k = new Float32Array(n * 3), v = new Float32Array(n), g = new THREE.BufferGeometry(), A = new THREE.BufferAttribute(p, 3), K = new THREE.BufferAttribute(k, 3), c = new THREE.Color(); g.setAttribute('position', A); g.setAttribute('color', K);
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: .1, vertexColors: true, transparent: true, opacity: .95, depthWrite: false, toneMapped: false })); pts.material.onBeforeCompile = q => { q.vertexShader = q.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize = max(gl_PointSize, 2.6);\n#include <logdepthbuf_vertex>'); }; pts.frustumCulled = false; let at = 0, base = 0;
+  return { pts, get angle() { return at / SPOKES * 2 * Math.PI; }, sweep(count, x, gap, boxes, fog, dt = 0, vl = 0) {
+    for (let i = 0; i < n; i++) if (v[i]) p[3 * i] += dt * (v[i] > 999 ? vl : v[i]);
+    if (Math.abs(x - base) > 400) { for (let i = 0; i < n; i++) p[3 * i] += base - x; base = x; } pts.position.x = base - x; const reach = r50(fog);
+    for (let s = 0; s < Math.min(count, SPOKES); s++) { at = (at + 1) % SPOKES; const a = at / SPOKES * 2 * Math.PI; for (let b = 0; b < BEAMS; b++) { const e = (-30 + 40 * b / (BEAMS - 1)) * Math.PI / 180, dx = Math.cos(e) * Math.cos(a) + 1e-7, dy = Math.sin(e) + 1e-9, dz = Math.cos(e) * Math.sin(a) + 1e-7, [r, lead, go, soft] = hit(dx, dy, dz, gap, boxes), i = 3 * (at * BEAMS + b), keep = r < REACH && Math.random() < (lead ? pd(r - BACK, fog) : .92 / (1 + Math.exp((r - reach * 1.25) / 4))); if (!keep || soft && Math.random() < .45) { p[i + 1] = -99; continue; }
+      const q = r + .025 * gauss() - .02 + (soft ? Math.random() * 1.3 : 0), y = EYE + dy * q; p[i] = x - base - BACK + dx * q; p[i + 1] = y + .02; p[i + 2] = dz * q; v[at * BEAMS + b] = lead ? 1e3 : go; if (lead) c.set('#ffd23e'); else byHeight(y, c).multiplyScalar(.85); k[i] = c.r; k[i + 1] = c.g; k[i + 2] = c.b; } }
+    A.needsUpdate = K.needsUpdate = true; } };
+}
+const glow = (l, w, stops) => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 128; const d = x.createImageData(128, 128); for (let i = 0; i < 16384; i++) { const u = (i % 128) / 127, v = (i >> 7) / 63.5 - 1, f = stops(u, v); d.data.set([255, 255, 255, 255 * clamp(f, 0, 1)], 4 * i); } x.putImageData(d, 0, 0); const m = new THREE.Mesh(new THREE.PlaneGeometry(l, w).rotateX(-Math.PI / 2), glowing(new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3 }))); m.position.y = .025; return m; };
+
 export default function (root) {
-  const s = canvas2d(root), ui = controls(root); let fog = 0, sim;
-  const warm = () => { for (let i = 0; i < WARM * 30; i++) step(sim, 1 / 30, fog); }; // so the last-minute figures start filled in
-  const reset = () => { sim = newSim(); warm(); }; reset();
-  ui.slider('Fog', { min: 0, max: 1, step: .05, value: 0, fmt: v => v ? Math.round(v * 100) + '%' : 'clear' }, v => { fog = v; });
+  const s = stage3d(root, { dist: 13, az: 3.42, el: .29, min: 5, max: 40, fov: 42 }), ui = controls(root), { scene, cam, r, o } = s; let fog = 0, sim, lights;
+  // Scenery and light: low sun behind the right-hand houses, fog that thickens with the slider
+  const sky = dusk(r, scene), town = street(), [hemi, key, rim] = scene.children.filter(k => k.isLight); scene.add(town); scene.fog = new THREE.FogExp2('#33434f', .009);
+  hemi.intensity = 1.15; key.intensity = 2.2; key.color.set('#ffb27a'); key.position.set(18, 11, -9); rim.intensity = .5; Object.assign(key.shadow.camera, { left: -26, right: 26, top: 16, bottom: -16, far: 80 }); key.shadow.camera.updateProjectionMatrix();
+  const haze = v => { fog = v; const c = scene.fog.color.set('#33434f').lerp(new THREE.Color('#66747d'), v); scene.fog.density = .009 + .031 * v; sky.mat.uniforms.fogc.value.copy(c); sky.mat.uniforms.k.value = v * .97; hemi.intensity = 1.15 + v; key.intensity = 2.2 * (1 - .85 * v); }; haze(0);
+  // Cars, sensor clouds, estimate and gap line
+  const ego = car('sedan', { lidar: true, plate: 'EGO' }), lead = car('hatch', { plate: 'LEAD' }), posts = [signal(), signal()]; ego.g.position.x = -2.35; scene.add(ego.g, lead.g, ...posts);
+  const beam = glow(17, 7, (u, v) => .36 * Math.exp(-(((u - .22) / .3) ** 2)) * Math.max(0, 1 - Math.abs(v) / (.25 + .75 * u)) ** .8), beam2 = beam.clone(), red = glow(4, 3.4, (u, v) => .8 * u ** 2 * (1 - u ** 8) * Math.max(0, 1 - v * v)); beam.material.color.set('#ffe9c4'); red.material.color.set('#ff2412'); beam.position.x = 8.3; scene.add(beam, beam2, red);
+  const clouds = [cloud(), cloud()], ring = new THREE.Mesh(new THREE.RingGeometry(.93, 1, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, toneMapped: false, fog: false })), disc = new THREE.Mesh(new THREE.CircleGeometry(.93, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: .16, depthWrite: false, toneMapped: false, fog: false })); ring.renderOrder = 5; scene.add(...clouds.map(c => c.pts), ring, disc);
+  const over = document.createElement('canvas'), g = over.getContext('2d'); over.style.pointerEvents = 'none'; s.view.append(over); let W = 1, H = 1, dpr = 1;
+
+  const warm = () => { for (let i = 0; i < WARM * 30; i++) advance(1 / 30); }; // so the last-minute figures start filled in
+  const advance = dt => { step(sim, dt, fog); if (sim.t % CYCLE > GREEN && lights[1].n * CYCLE + GREEN < sim.t) { lights = [lights[1], nextStop(sim)]; } };
+  const reset = () => { sim = newSim(); lights = [{ n: -1, x: -1e4 }, nextStop(sim)]; warm(); clouds.forEach((c, i) => look(i, SPOKES)); }; const look = (i, n, dt) => { const c = sim.cars[i]; clouds[i].sweep(n, c.x, sim.lead.x - c.x, town.at(c.x, sim.t), fog, dt, sim.lead.v); }; reset();
+  ui.slider('Fog', { min: 0, max: 1, step: .05, value: 0, fmt: v => v ? Math.round(v * 100) + '%' : 'clear' }, haze);
   ui.buttons(['Lead brakes hard', () => { sim.brake = 5; }, 1], ['Restart', reset]);
   const r0 = ui.read('Fixed speed: lead tracked, last minute'), r1 = ui.read('Active planner: lead tracked, last minute', 'sun'), rv = ui.read('Speeds: fixed, active, lead');
 
-  function car(g, x, y, k, c) { // x is the front bumper
-    const L = 4.6 * k, W = Math.max(13, 2 * k), r = Math.min(W * .32, L * .2); g.fillStyle = c; g.beginPath(); g.roundRect(x - L, y - W / 2, L, W, r); g.fill();
-    g.fillStyle = 'rgba(6,24,42,.62)'; g.beginPath(); g.roundRect(x - L * .42, y - W * .37, L * .15, W * .74, r * .4); g.roundRect(x - L * .88, y - W * .33, L * .1, W * .66, r * .4); g.fill();
-    g.fillStyle = 'rgba(6,24,42,.16)'; g.fillRect(x - L * .76, y - W * .37, L * .33, W * .74);
+  const braking = [0, 0, 0];
+  function pane(i, x, w, h) { // draw one car's street into its half of the view
+    const c = sim.cars[i], gap = sim.lead.x - c.x, on = c.lost < .5; town.at(c.x, sim.t); clouds.forEach((q, j) => { q.pts.visible = i === j; });
+    ego.spin(c.x); ego.head.rotation.y = -clouds[i].angle; ego.brake(braking[i]); lead.g.position.x = gap + LEAD / 2; lead.spin(sim.lead.x); lead.brake(braking[2]); red.material.opacity = .15 + .6 * braking[2]; red.position.x = gap - 2; beam2.position.x = gap + LEAD + 8.3;
+    posts.forEach((p, j) => { const l = lights[j], t = sim.t - l.n * CYCLE; p.position.x = l.x - c.x; p.visible = Math.abs(p.position.x) < 200; p.show(t > GREEN && t < CYCLE ? 0 : t > GREEN - 2.5 && t <= GREEN ? 1 : 2); });
+    ring.visible = disc.visible = c.lost < 2.5; const sg = clamp(2 * Math.sqrt(c.P[0]), .35, 9); for (const m of [ring, disc]) { m.position.set(c.e - c.x + LEAD / 2, .04, 0); m.scale.set(LEAD / 2 + sg, 1, 1.35); m.material.color.set(on ? C.mint : C.coral); }
+    const tall = w / h < .95; cam.aspect = w / h; cam.fov = tall ? 50 : 42; cam.updateProjectionMatrix(); const d = o.dist * (tall ? 1.12 : 1), e = Math.cos(o.el); o.target.set(tall ? 2.2 : 1.2, 1, tall ? -.2 : -.5); cam.position.set(o.target.x + d * e * Math.cos(o.az), Math.max(.4, o.target.y + d * Math.sin(o.el)), o.target.z + d * e * Math.sin(o.az)); cam.lookAt(o.target); sky.dome.position.copy(cam.position);
+    r.setViewport(x, H - h, w, h); r.setScissor(x, H - h, w, h); r.render(scene, cam);
   }
-  function lane(g, c, i, y, lh, k, small) {
-    const W = s.w, x0 = 16 + 4.6 * k, X = m => x0 + m * k, top = y - lh / 2, gap = sim.lead.x - c.x, on = c.lost < .5, col = i ? C.sun : C.grey, rgb = i ? '255,184,28' : '170,195,206';
-    text(g, i ? 'Active speed planner' : 'Fixed speed', 16, top - 10, { color: i ? C.sun : C.foam, size: small ? 14 : 15, weight: 600 });
-    text(g, on ? 'tracking the lead' : 'lead lost', W - 16, top - 10, { align: 'right', color: on ? C.mint : C.coral, size: small ? 13 : 14, weight: 600 });
-    g.save(); g.beginPath(); g.rect(0, top, W, lh); g.clip(); g.fillStyle = C.deep; g.fillRect(0, top, W, lh);
-    g.strokeStyle = 'rgba(217,236,239,.3)'; g.lineWidth = 2; g.setLineDash([2.4 * k, 2.4 * k]); g.lineDashOffset = c.x * k % (4.8 * k); g.beginPath(); g.moveTo(0, top + lh - 5); g.lineTo(W, top + lh - 5); g.stroke(); g.setLineDash([]);
-    // Beam: brightness is the chance that a sweep detects a car at that range.
-    const reach = 45, b = g.createLinearGradient(x0, 0, X(reach), 0); for (let r = 0; r <= reach; r += 3) b.addColorStop(r / reach, `rgba(${rgb},${.3 * pd(r, fog)})`);
-    g.fillStyle = b; g.beginPath(); g.moveTo(x0, y); g.arc(x0, y, reach * k, -.13, .13); g.fill();
-    for (let r = (sim.t * 9) % 4; r < reach; r += 4) { g.strokeStyle = `rgba(${rgb},${.5 * pd(r, fog)})`; g.lineWidth = 1.5; g.beginPath(); g.arc(x0, y, r * k, -.13, .13); g.stroke(); }
-    if (fog) { const f = g.createLinearGradient(x0, 0, W, 0); f.addColorStop(0, `rgba(165,186,196,${fog * .08})`); f.addColorStop(1, `rgba(165,186,196,${fog * .5})`); g.fillStyle = f; g.fillRect(0, top, W, lh); }
-    car(g, x0, y, k, col); const lx = X(gap);
-    if (lx < W) { g.globalAlpha = on ? 1 : .45; car(g, lx + 4.6 * k, y, k, C.coral); g.globalAlpha = 1; }
-    else { g.font = '600 13px Archivo, sans-serif'; text(g, `lead is ${gap.toFixed(0)} m ahead →`, W - 16, y + 5, { align: 'right', color: C.coral, weight: 600 }); }
-    const ex = X(c.e - c.x), sg = clamp(2 * Math.sqrt(c.P[0]) * k, 4, 9 * k); if (c.lost < 2.5 && ex < W + sg) { g.strokeStyle = on ? C.mint : C.coral; g.lineWidth = 2; g.beginPath(); g.ellipse(ex, y, sg, lh * .36, 0, 0, 7); g.stroke(); }
-    g.restore();
+  const shadowText = (...a) => { g.shadowColor = 'rgba(3,12,20,.9)'; g.shadowBlur = 6; text(g, ...a); g.shadowBlur = 0; };
+  const told = [[1, 0], [1, 0]]; // what each label says, changed only when the new state has lasted a moment
+  function labels(i, x, w, small) {
+    const c = sim.cars[i], q = told[i], now = c.lost < .5; if (now === !!q[0]) q[1] = sim.t; else if (Math.abs(sim.t - q[1]) > .8) { q[0] = now; q[1] = sim.t; } const on = q[0], gap = sim.lead.x - c.x, l = g.createLinearGradient(0, 0, 0, 74); l.addColorStop(0, 'rgba(4,18,30,.78)'); l.addColorStop(1, 'rgba(4,18,30,0)'); g.fillStyle = l; g.fillRect(x, 0, w, 74);
+    shadowText(i ? 'Active planner' : 'Fixed speed', x + 14, 25, { color: i ? C.sun : C.foam, size: small ? 14.5 : 17, weight: 650 }); const t = on ? `tracking, ${gap.toFixed(0)} m` : `lead lost, ${gap.toFixed(0)} m`, z = small ? 13 : 14.5;
+    small ? shadowText(t, x + 14, 44, { color: on ? C.mint : '#ff917a', size: z, weight: 600 }) : shadowText(t, x + w - 14, 25, { align: 'right', color: on ? C.mint : '#ff917a', size: z, weight: 600 });
   }
-  function charts(g, y0, y1, small) {
-    const W = s.w, bw = Math.min((W - 52) * .42, 270), c = sim.cars[1], hB = y1 - y0 - 40, base = y0 + 18 + hB, t = { size: small ? 12 : 13, color: '#b4c9d3' };
-    text(g, small ? 'Planner options' : 'How the planner rates its options', 16, y0 + 6, t);
+  function charts(y0, y1, small) {
+    const bw = Math.min((W - 52) * .42, 300), c = sim.cars[1], hB = y1 - y0 - 40, base = y0 + 18 + hB, t = { size: small ? 12 : 13, color: '#b4c9d3' }; g.fillStyle = C.night; g.fillRect(0, y0 - 18, W, H);
+    text(g, small ? 'Planner options' : 'How the planner rates its 11 options', 16, y0 + 6, t);
     if (c.cand.length && c.lost < 1.2) { const J = c.cand.map(q => q[1]), lo = Math.min(...J), hi = Math.max(...J), b = bw / NCAND; c.cand.forEach(([, j], i) => { const f = 1 - Math.sqrt((j - lo) / (hi - lo + 1e-6)), z = 3 + f * (hB - 3); g.fillStyle = j === lo ? C.sun : 'rgba(217,236,239,.28)'; g.fillRect(16 + i * b, base - z, b - 3, z); }); }
-    else text(g, small ? 'speeding up to look' : 'lead lost, speeding up to find it', 16, base - hB / 2, { size: small ? 12 : 14, color: C.coral });
+    else text(g, small ? 'speeding up to look' : 'lead lost, speeding up to find it', 16, base - hB / 2, { size: small ? 12 : 14, color: '#ff917a' });
     text(g, 'brake', 16, y1 - 4, t); text(g, 'speed up', 13 + bw, y1 - 4, { ...t, align: 'right' });
-    const gx = 16 + bw + 36, gw = W - gx - 16, Y = v => base - clamp(v / 65, 0, 1) * hB, X = u => gx + (u - sim.t + KEEP) / KEEP * gw;
-    text(g, small ? 'Distance to lead' : 'Distance to lead, last minute', gx, y0 + 6, t); g.fillStyle = 'rgba(95,214,180,.1)'; g.fillRect(gx, Y(r50(fog)), gw, base - Y(r50(fog)));
-    sim.cars.forEach((q, i) => { for (const seen of [1, 0]) { g.strokeStyle = i ? C.sun : '#a9c0cb'; g.globalAlpha = seen ? 1 : .55; g.setLineDash(seen ? [] : [2, 4]); g.lineWidth = 2; g.beginPath(); let up = 1; for (let j = 0; j < q.hist.length; j += 3) { const d = q.hist[j]; if (!!d[2] !== !!seen) { up = 1; continue; } up ? g.moveTo(X(d[0]), Y(d[1])) : g.lineTo(X(d[0]), Y(d[1])); up = 0; } g.stroke(); } g.setLineDash([]); g.globalAlpha = 1; });
-    text(g, small ? 'dotted: lost' : 'dotted: lead lost', gx, y1 - 4, t); if (gw > 200) text(g, 'green: reliable range', W - 16, y1 - 4, { ...t, align: 'right', color: C.mint });
+    const gx = 16 + bw + (small ? 22 : 36), gw = W - gx - 16, Y = v => base - clamp(v / 55, 0, 1) * hB, X = u => gx + (u - sim.t + KEEP) / KEEP * gw;
+    text(g, small ? 'Distance to lead' : 'Distance to lead, last minute', gx, y0 + 6, t); g.fillStyle = 'rgba(95,214,180,.13)'; g.fillRect(gx, Y(r50(fog)), gw, base - Y(r50(fog)));
+    sim.cars.forEach((q, i) => { for (const seen of [1, 0]) { g.strokeStyle = i ? C.sun : '#a9c0cb'; g.globalAlpha = seen ? 1 : .6; g.setLineDash(seen ? [] : [2, 4]); g.lineWidth = 2; g.beginPath(); let up = 1; for (let j = 0; j < q.hist.length; j += 4) { const d = q.hist[j]; if (!!d[2] !== !!seen) { up = 1; continue; } up ? g.moveTo(X(d[0]), Y(d[1])) : g.lineTo(X(d[0]), Y(d[1])); up = 0; } g.stroke(); } g.setLineDash([]); g.globalAlpha = 1; });
+    text(g, small ? 'dotted: lost' : 'dotted: lead lost', gx, y1 - 4, t); if (gw > 260) text(g, 'green: reliable range', W - 16, y1 - 4, { ...t, align: 'right', color: C.mint });
   }
-  let shown = 0;
-  loop(s.cv, dt => {
-    for (let i = 0; i < RATE; i++) step(sim, dt, fog);
-    const g = s.g, W = s.w, Ht = s.h, small = W < 560, k = clamp(W / 58, 6.4, 17), lh = clamp(Ht * .18, 62, 150), a = small ? 36 : 48, y1 = a + lh / 2, y2 = a + lh + (small ? 38 : 50) + lh / 2;
-    g.fillStyle = C.night; g.fillRect(0, 0, W, Ht); sim.cars.forEach((c, i) => lane(g, c, i, i ? y2 : y1, lh, k, small)); charts(g, Math.max(y2 + lh / 2 + 28, Ht - 400), Ht - 14, small);
+  s.render = () => {
+    W = s.view.clientWidth; H = s.view.clientHeight; dpr = Math.min(2, devicePixelRatio || 1); if (over.width !== Math.round(W * dpr) || over.height !== Math.round(H * dpr)) { over.width = Math.round(W * dpr); over.height = Math.round(H * dpr); }
+    const small = W < 560, strip = Math.min(clamp(H * .25, 112, 168), H * .6), h = H - strip, w = (W - 3) / 2; r.setScissorTest(false); r.setClearColor(C.night); r.clear(); r.setScissorTest(true); pane(0, 0, w, h); pane(1, w + 3, w, h);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); labels(0, 0, w, small); labels(1, w + 3, w, small); charts(h + 18, H - 10, small);
+  };
+  let shown = -1;
+  s.render(); loop(s.cv, dt => {
+    const was = sim.lead.v; for (let i = 0; i < RATE; i++) advance(dt);
+    [sim.cars[0].a, sim.cars[1].a, dt ? (sim.lead.v - was) / (RATE * dt) : 0].forEach((a, i) => { const v = i < 2 ? sim.cars[i].v : sim.lead.v, b = a < -.6 || v < .3 ? 1 : 0; braking[i] += (b - braking[i]) * Math.min(1, dt * 14); });
+    const n = Math.min(SPOKES, Math.max(1, Math.round(SPOKES * 5 * RATE * dt))); look(0, n, RATE * dt); look(1, n, RATE * dt); s.render();
     if ((shown -= dt) < 0) { shown = .25; const p = sim.cars.map(c => Math.round(share(c) * 100)); r0(p[0] + '%', p[0] < 60); r1(p[1] + '%'); rv([sim.cars[0].v, sim.cars[1].v, sim.lead.v].map(v => (v * KMH).toFixed(0)).join(', ') + ' km/h'); }
   });
 }

@@ -1,8 +1,10 @@
 // Four drones, one GPS. Position and velocity Kalman filters with split covariance intersection and the four
 // delayed-message strategies from InEKF-for-Drone-Swarms (estimators/base.py). Simplified: attitude is assumed known,
 // so this is not the paper's DInEKF. All four strategies run side by side on the same noise and the same messages.
-import { THREE, C, stage3d, loop, controls, line, gauss, clamp } from '../stage.js';
+import { THREE, C, stage3d, loop, controls, line, gauss, clamp, still } from '../stage.js';
 import { quad } from '../models.js';
+import { ghost } from '../models/quad.js';
+import { arena, arenaLight } from '../models/arena.js';
 import { label } from './label.js';
 export const STRATS = [['ignore', 'Ignore'], ['discard', 'Discard'], ['replay', 'Replay'], ['transport', 'Transport']];
 // 50 Hz accelerometer (density SA, m/s²/√Hz), 5 Hz GPS (SG) on drone 0, 10 Hz messages with relative position (SR) around a ring.
@@ -61,22 +63,23 @@ export function makeSim() {
 }
 
 export default async function (root) {
-  const s = stage3d(root, { dist: 6.5, el: .42, target: [0, 1.35, 0], az: .9, min: 4, max: 18, bg: C.deep, fog: 1.5 }), ui = controls(root), S = makeSim();
-  s.scene.add(new THREE.GridHelper(40, 40, '#34708a', '#1d4a62'));
+  const s = stage3d(root, { dist: 5.2, el: .24, target: [0, 1.55, 0], az: .9, min: 3.5, max: 12, bg: '#0a141b' }), ui = controls(root), S = makeSim();  if (s.cam.aspect < 1) s.o.dist = 6.2;
+  s.scene.add(arena({ ring: 3.4, height: 3.5 })); arenaLight(s, 0, 3.6);
   const rod = new THREE.CylinderGeometry(.012, .012, 1, 8).translate(0, .5, 0), coral = new THREE.MeshBasicMaterial({ color: C.coral });
-  const Dr = [C.mint, C.sun, C.sun, C.sun].map(c => {
-    const q = quad(c), g = quad(c), gm = new THREE.MeshBasicMaterial({ color: C.coral, transparent: true, opacity: 0, depthWrite: false }); q.scale.setScalar(.9); g.scale.setScalar(.9); g.traverse(o => { if (o.isMesh) { o.material = gm; o.castShadow = o.receiveShadow = false; } });
+  const Dr = await Promise.all([C.mint, C.sun, C.sun, C.sun].map(async c => {
+    const q = quad(c), gm = new THREE.MeshBasicMaterial({ color: C.coral, transparent: true, opacity: 0, depthWrite: false }); await q.ready; const g = ghost(q, gm); q.spin(.01); q.scale.setScalar(.72); g.scale.setScalar(.72); g.renderOrder = 1;
     const err = new THREE.Mesh(rod, coral), trail = line(c, 150, .5); s.scene.add(q, g, err, trail); return { q, g, gm, err, trail };
-  });
+  }));
   const tag = label('GPS', C.mint, .17); s.scene.add(tag);
   const links = [0, 1, 2, 3].map(() => { const l = line(C.foam, 2, .35); s.scene.add(l); return l; });
-  const N = 200, pulse = new THREE.InstancedMesh(new THREE.SphereGeometry(.055, 12, 10), new THREE.MeshBasicMaterial(), N), fresh = new THREE.Color(C.foam), stale = new THREE.Color(C.coral), col = new THREE.Color(), o3 = new THREE.Object3D(); pulse.setColorAt(0, fresh); pulse.frustumCulled = false; s.scene.add(pulse);
+  const N = 200, pulse = new THREE.InstancedMesh(new THREE.SphereGeometry(.034, 12, 10), new THREE.MeshBasicMaterial(), N), fresh = new THREE.Color(C.foam), stale = new THREE.Color(C.coral), col = new THREE.Color(), o3 = new THREE.Object3D(); pulse.setColorAt(0, fresh); pulse.frustumCulled = false; s.scene.add(pulse);
   let sel = 0, carry = 0; const reset = () => { S.reset(); Dr.forEach(d => d.trail.clear()); };
   ui.choice('When a message arrives late', [['ignore', 'Ignore the delay'], ['discard', 'Discard it'], ['replay', 'Replay'], ['transport', 'Transport']], 'ignore', v => { sel = STRATS.findIndex(q => q[0] === v); mark(); });
   ui.slider('Radio delay', { min: 0, max: .5, step: .02, value: S.delay, fmt: v => Math.round(v * 1000) + ' ms' }, v => { S.delay = v; });
   ui.slider('Packet loss', { min: 0, max: .9, step: .05, value: S.drop, fmt: v => Math.round(v * 100) + '%' }, v => { S.drop = v; });
   ui.buttons(['Restart', reset, 1]);
   const reads = STRATS.map(q => ui.read(`${q[1]}: average error`)), cells = [...root.querySelectorAll('.read')];
+  if (still) for (let i = 0; i < 400; i++) S.step(); // one finished frame when motion is reduced
   const mark = () => cells.forEach((c, i) => { c.classList.toggle('sun', i === sel); c.style.boxShadow = i === sel ? 'inset 0 3px var(--sun)' : ''; }); mark();
   const A = new THREE.Vector3(), B = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), mid = new THREE.Vector3(); let steps = 0, lastRead = -1;
   loop(s.view, dt => {
@@ -86,10 +89,10 @@ export default async function (root) {
       A.fromArray(X[i].p).addScaledVector(B.fromArray(X[i].v), carry); mid.addScaledVector(A, .25); d.q.position.copy(A); // carry smooths motion between filter steps
       const e = b.D[i].s.x; d.g.position.set(e[0][0] + e[0][1] * carry, e[1][0] + e[1][1] * carry, e[2][0] + e[2][1] * carry);
       d.q.rotation.set(X[i].a[2] * .09, 0, -X[i].a[0] * .09); d.g.rotation.copy(d.q.rotation); d.q.spin(dt);
-      B.copy(d.g.position).sub(A); const l = B.length(); d.gm.opacity = .5 * clamp((l - .04) / .2, 0, 1); d.g.visible = d.gm.opacity > .01; d.err.visible = l > .04; if (d.err.visible) { d.err.position.copy(A); d.err.scale.set(1, l, 1); d.err.quaternion.setFromUnitVectors(up, B.divideScalar(l)); }
+      B.copy(d.g.position).sub(A); const l = B.length(); d.gm.opacity = .42 * clamp((l - .04) / .2, 0, 1); d.g.visible = d.gm.opacity > .01; d.err.visible = l > .04; if (d.err.visible) { d.err.position.copy(A); d.err.scale.set(1, l, 1); d.err.quaternion.setFromUnitVectors(up, B.divideScalar(l)); }
       if (steps && k % 3 === 0) d.trail.push(A.x, A.y, A.z);
     });
-    s.o.target.x = mid.x * .75; s.o.target.z = mid.z * .75; tag.position.copy(Dr[0].q.position); tag.position.y += .38;
+    s.o.target.x = mid.x * .75; s.o.target.z = mid.z * .75; tag.position.copy(Dr[0].q.position); tag.position.y += .36;
     links.forEach((l, i) => { const p = Dr[i].q.position, q = Dr[(i + 1) % 4].q.position; l.set([p.x, p.y, p.z, q.x, q.y, q.z]); });
     const n = Math.min(N, b.box.length); for (let i = 0; i < n; i++) { const m = b.box[i], age = (k - m.k) * DT + carry, u = clamp(age / Math.max(DT, (m.at - m.k) * DT), 0, 1); o3.position.lerpVectors(Dr[m.from].q.position, Dr[m.to].q.position, u); o3.updateMatrix(); pulse.setMatrixAt(i, o3.matrix); pulse.setColorAt(i, col.lerpColors(fresh, stale, clamp(age / .4, 0, 1))); }
     pulse.count = n; pulse.instanceMatrix.needsUpdate = true; pulse.instanceColor.needsUpdate = true;

@@ -9,7 +9,7 @@ layout: studio
 <div class="beat"><h2>On the water</h2><p>I led systems engineering on a 400 lb vessel that rights itself after a capsize and navigates on its own.</p><p class="act"><a href="{{ base_path }}/portfolio/portfolio-1/">Drive the vessel</a></p></div>
 <div class="beat"><h2>In the air</h2><p>Four drones share one GPS. With half a second of radio delay, my filter kept the average error of the other three to about 3.5 cm in simulation.</p><p class="act"><a href="{{ base_path }}/portfolio/portfolio-8/">Delay their messages</a></p></div>
 <div class="beat"><h2>At the bench</h2><p>I derived the inverse kinematics for a small arm, then programmed it to pick and place blocks along straight lines.</p><p class="act"><a href="{{ base_path }}/portfolio/portfolio-12/">Move the arm</a></p></div>
-<div class="beat"><h2>Up the wall</h2><p>I designed a 50 lb robot that climbs and inspects steel surfaces, held on by magnets.</p><p class="act"><a href="{{ base_path }}/research/rip-lab/">Try to make it fall</a></p></div>
+<div class="beat"><h2>Up the hull</h2><p>I designed a 50 lb robot that climbs and inspects steel surfaces, held on by magnets.</p><p class="act"><a href="{{ base_path }}/research/rip-lab/">Try to make it fall</a></p></div>
 </div></section>
 <section class="sec" id="projects" data-tone="dark"><h2>Projects</h2><div class="tiles mix">{% assign ps = site.portfolio | sort: "date" | reverse %}{% for p in ps %}{% if p.demo %}{% include tile.html post=p %}{% endif %}{% endfor %}</div></section>
 <section class="sec" data-tone="light"><h2>Research</h2><div class="tiles">{% assign rs = site.research | sort: "date" | reverse %}{% for p in rs %}{% include tile.html post=p %}{% endfor %}</div></section>

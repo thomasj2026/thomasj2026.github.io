@@ -1,0 +1,85 @@
+import { THREE, C } from '../stage.js';
+import { look, rbox } from '../looks.js';
+import { loadCad } from '../cad.js';
+import { mergeGeometries } from '../lib/BufferGeometryUtils.js';
+const Q = Math.PI / 2, R = .36; // motors sit at (±R, ±R)
+// Collects parts by material and merges them, so a whole airframe is a handful of draw calls.
+export function bag() {
+  const by = new Map(), o = new THREE.Object3D();
+  return { add(geo, m, p = [0, 0, 0], r = [0, 0, 0]) { o.position.set(...p); o.rotation.set(...r); o.updateMatrix(); const g = (geo.index ? geo.toNonIndexed() : geo.clone()).applyMatrix4(o.matrix); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); by.has(m) ? by.get(m).push(g) : by.set(m, [g]); },
+    into(g) { for (const [m, l] of by) { const q = new THREE.Mesh(mergeGeometries(l), m); q.castShadow = q.receiveShadow = true; g.add(q); } return g; } };
+}
+// One see-through copy of a loaded quad, in a single draw call.
+export function ghost(q, m) {
+  const l = []; q.updateMatrixWorld(true); const inv = q.matrixWorld.clone().invert(); q.traverse(o => { if (o.isMesh && o.visible) { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); l.push(g.applyMatrix4(inv.clone().multiply(o.matrixWorld))); } }); return new THREE.Mesh(mergeGeometries(l), m);
+}
+// A spinning propeller seen by eye or camera: a faint disc with two smeared blades in it.
+let blurTex; function blur() {
+  if (blurTex) return blurTex; const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), d = x.createImageData(n, n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 - 1, v = (j + .5) / n * 2 - 1, r = Math.hypot(u, v), a = Math.atan2(v, u), k = (j * n + i) * 4; if (r > 1) continue; const lobe = Math.pow(Math.abs(Math.cos(a)), 5), body = Math.min(1, Math.max(0, (r - .1) * 8)) * Math.min(1, (1 - r) * 22), rim = Math.exp(-(((r - .94) / .035) ** 2)); d.data[k] = d.data[k + 1] = d.data[k + 2] = 255; d.data[k + 3] = 255 * body * (.17 + .34 * lobe * (1.1 - .5 * r) + .16 * rim); }
+  x.putImageData(d, 0, 0); return blurTex = new THREE.CanvasTexture(c);
+}
+const disc = (r, color) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48).rotateX(-Q), new THREE.MeshBasicMaterial({ color, map: blur(), transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide })); m.renderOrder = 2; return m; };
+function rotor(g, x, z, y, blade, r, tint) { const q = new THREE.Group(), d = disc(r, tint); q.position.set(x, y, z); d.visible = false; q.add(blade, d); q.dir = Math.sign(x * z); q.blade = blade; q.disc = d; g.add(q); g.rotors.push(q); return q; }
+
+// Default: the Crazyflie 2 used in the swarm simulation (MIT-licensed mesh, crazyflie-LICENSE.txt), enlarged 11 times. It fills in once loaded; await g.ready to be sure.
+// frame 'carbon': a generic carbon-fibre quadrotor, built here. accent is a small marking either way.
+let cf; const load = () => cf ||= loadCad('crazyflie.bin', .7).then(l => l.map(q => { q.geometry.scale(11, 11, 11).rotateX(-Q); const n = q.geometry.attributes.position.count; q.geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); return q; }));
+export function quad(accent = C.sun, { frame = 'crazyflie' } = {}) {
+  const g = new THREE.Group(); g.rotors = []; let on = false;
+  g.spin = d => { if (!on && d) { on = true; g.rotors.forEach(r => { r.blade.visible = false; r.disc.visible = true; }); } g.rotors.forEach(r => { r.rotation.y += r.dir * d * 17; }); };
+  if (frame === 'carbon') { carbon(g, accent); g.ready = Promise.resolve(g); return g; }
+  for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) rotor(g, x * R, z * R, .143, new THREE.Group(), .25, '#c9d2dc');
+  g.ready = load().then(list => {
+    const b = bag(), body = new THREE.Group(), F = { m1: look.plastic('#2a3420', { roughness: .4 }), m2: look.brass({ color: '#d2ab58', roughness: .25 }), m3: look.plastic('#8f979c', { roughness: .38 }), m4: look.steel({ color: '#c3c7c9', roughness: .24 }), m5: look.pcb({ color: '#10161a', roughness: .38 }), m6: look.plastic('#dfe2e0', { roughness: .42 }) }, chip = look.plastic('#22262a', { roughness: .35 }), blade = look.plastic('#3b444c', { roughness: .32, side: THREE.DoubleSide }), mark = new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: .35, roughness: .5 });
+    for (const { name, geometry } of list) {
+      if (name[0] === 'm') { b.add(geometry, F[name]); continue; }
+      const p = geometry.attributes.position, c = new THREE.Box3().setFromBufferAttribute(p), x = Math.sign(c.min.x + c.max.x), z = Math.sign(c.min.z + c.max.z), r = g.rotors.find(q => Math.sign(q.position.x) === x && Math.sign(q.position.z) === z), q = new THREE.Mesh(geometry.clone().translate(-r.position.x, -r.position.y, -r.position.z), blade); q.castShadow = true; r.blade.add(q);
+    }
+    // Board details the mesh leaves out: chips, USB socket, battery leads, LEDs. Deck strip and LEDs carry the accent.
+    for (const [x, z, w, d] of [[.17, .02, .055, .055], [.16, -.075, .035, .03], [-.17, .03, .05, .035], [-.165, -.05, .03, .045], [.2, .1, .02, .02]]) b.add(rbox(w, .014, d, .003), chip, [x, .052, z]);
+    b.add(rbox(.05, .03, .08, .006), F.m4, [-.215, .058, 0]); b.add(rbox(.17, .012, .27, .004), F.m5, [0, .196, 0]); b.add(rbox(.13, .005, .035, .002), mark, [0, .204, -.07]); b.add(rbox(.05, .014, .05, .003), chip, [.02, .206, .03]); b.add(rbox(.03, .012, .04, .003), F.m4, [-.045, .206, .045]);
+    for (const z of [-.05, .05]) b.add(new THREE.SphereGeometry(.013, 12, 8), mark, [.225, .056, z]);
+    for (const [s, c] of [[.02, '#a32b22'], [-.02, '#15181a']]) b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-.12, .12, s], [-.19, .13, s * 1.2], [-.225, .09, s * 1.6], [-.2, .055, s * 2.4]].map(p => new THREE.Vector3(...p))), 16, .007, 6), look.rubber(c));
+    b.into(body); g.add(body); g.body = body; if (!on) return g; g.rotors.forEach(r => { r.blade.visible = false; r.disc.visible = true; }); return g;
+  }); return g;
+}
+let weave; function twill() { // 2x2 twill, drawn as light and dark tows
+  if (weave) return weave; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const w = (i + j) % 4 < 2, l = w ? x.createLinearGradient(i * 8, 0, i * 8 + 8, 0) : x.createLinearGradient(0, j * 8, 0, j * 8 + 8); l.addColorStop(0, w ? '#2b2f33' : '#0c0e10'); l.addColorStop(.5, w ? '#43494e' : '#1a1d20'); l.addColorStop(1, w ? '#2b2f33' : '#0c0e10'); x.fillStyle = l; x.fillRect(i * 8, j * 8, 8, 8); }
+  weave = new THREE.CanvasTexture(c); weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.repeat.set(9, 9); weave.colorSpace = THREE.SRGBColorSpace; weave.anisotropy = 8; return weave;
+}
+const plate = (shape, h, holes = []) => { holes.forEach(([x, y, r]) => { const p = new THREE.Path(); p.absarc(x, y, r, 0, 7); shape.holes.push(p); }); return new THREE.ExtrudeGeometry(shape, { depth: h - .006, bevelEnabled: true, bevelThickness: .003, bevelSize: .003, bevelSegments: 1, curveSegments: 14 }).rotateX(-Q); };
+const round = (w, h, r) => { const s = new THREE.Shape(), x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y); s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y); return s; };
+function propBlade(r) { // two twisted, tapered blades and a hub
+  const N = 14, P = [], I = []; for (const s of [1, -1]) for (let i = 0; i <= N; i++) { const t = i / N, x = (.1 + .9 * t) * r, w = r * (.1 + .16 * Math.sin(Math.min(1, t * 1.25 + .12) * Math.PI) ** .8) * (t > .93 ? 1 - (t - .93) * 8 : 1), a = .62 - .45 * t; for (const e of [-.42, 0, .58]) P.push(s * x, s * 0 + -e * w * Math.sin(a) + (e ? 0 : .006), s * e * w * Math.cos(a)); }
+  for (let b = 0; b < 2; b++) for (let i = 0; i < N; i++) for (let k = 0; k < 2; k++) { const a = (b * (N + 1) + i) * 3 + k; I.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); }
+  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+function carbon(g, accent) {
+  const b = bag(), cfm = new THREE.MeshPhysicalMaterial({ map: twill(), roughness: .38, clearcoat: .7, clearcoatRoughness: .25 }), alu = look.anodized({ color: '#30363b', roughness: .32 }), steel = look.steel(), bell = look.anodized({ color: '#1d2023', roughness: .26, metalness: .8 }), copper = look.brass({ color: '#b5653a', roughness: .4 }), black = look.plastic('#17191c'), tpu = look.printed('#23282c', { roughness: .7 }), board = look.pcb({ color: '#12211c' }), wrap = look.plastic('#2d3338', { roughness: .34, clearcoat: .5 }), pale = look.plastic('#a9b1b4'), xt = look.plastic('#d8a62a'), rub = look.rubber(), red = look.rubber('#9d2a20'), mark = new THREE.MeshStandardMaterial({ color: accent, roughness: .6, emissive: accent, emissiveIntensity: .16 }), V = a => new THREE.Vector3(...a), wire = (p, r = .006) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(V)), 14, r, 6);
+  const holes = []; for (const x of [-.17, 0, .17]) for (const y of [-.055, .055]) holes.push([x, y, .008]);
+  b.add(plate(round(.44, .19, .05), .02, holes), cfm, [0, 0, 0]); const top = round(.46, .15, .04); for (const x of [-.09, .09]) { const h = new THREE.Path(), s = round(.11, .035, .017); h.setFromPoints(s.getPoints(6).map(p => p.set(p.x + x, p.y))); top.holes.push(h); } b.add(plate(top, .016, holes), cfm, [0, .142, 0]);
+  for (const [x, y] of holes) { b.add(new THREE.CylinderGeometry(.011, .011, .124, 6), alu, [x, .08, -y]); b.add(new THREE.CylinderGeometry(.013, .013, .012, 12), steel, [x, .163, -y]); }
+  for (const x of [1, -1]) for (const z of [1, -1]) {
+    const a = Math.atan2(-z, x), L = R * Math.SQRT2, s = new THREE.Shape(); s.moveTo(.06, -.04); s.lineTo(L - .1, -.026); s.quadraticCurveTo(L - .06, -.028, L - .045, -.042); s.absarc(L, 0, .06, -2.3, 2.3); s.quadraticCurveTo(L - .06, .028, L - .1, .026); s.lineTo(.06, .04); const X = x * R, Z = z * R, at = (d, y, o = 0) => [Math.cos(a) * d + Math.sin(a) * o, y, -Math.sin(a) * d + Math.cos(a) * o];
+    b.add(plate(s, .026, [[L, 0, .014], [L + .036, 0, .006], [L - .036, 0, .006]]), cfm, [0, -.022, 0], [0, a, 0]);
+    // Motor: stator with copper windings under a slotted bell.
+    b.add(new THREE.CylinderGeometry(.05, .054, .012, 28), alu, [X, .012, Z]); b.add(new THREE.CylinderGeometry(.04, .04, .03, 20), copper, [X, .032, Z]); for (let i = 0; i < 9; i++) { const q = i / 9 * 2 * Math.PI; b.add(rbox(.02, .032, .013, .003), copper, [X + .042 * Math.cos(q), .033, Z + .042 * Math.sin(q)], [0, -q, 0]); }
+    b.add(new THREE.LatheGeometry([[.056, .03], [.059, .032], [.059, .066], [.055, .072], [.055, .03]].map(p => new THREE.Vector2(...p)), 32), bell, [X, 0, Z]); for (let i = 0; i < 6; i++) b.add(rbox(.05, .009, .014, .003), bell, [X + .03 * Math.cos(i * Math.PI / 3), .072, Z + .03 * Math.sin(i * Math.PI / 3)], [0, -i * Math.PI / 3, 0]); b.add(new THREE.CylinderGeometry(.017, .02, .02, 18), bell, [X, .078, Z]);
+    b.add(new THREE.CylinderGeometry(.0085, .0085, .06, 12), steel, [X, .105, Z]); b.add(new THREE.CylinderGeometry(.016, .018, .018, 6), mark, [X, .124, Z]);
+    for (const o of [-.012, 0, .012]) b.add(wire([at(.1, .035, o * 1.4), at(.17, .012, o), at(L - .1, .009, o), at(L - .052, .018, o)]), rub); b.add(rbox(.02, .012, .064, .003), black, at(L * .6, .002), [0, a, 0]);
+    // Printed landing leg.
+    b.add(new THREE.CylinderGeometry(.021, .012, .15, 14), tpu, [X, -.094, Z]); b.add(new THREE.SphereGeometry(.017, 14, 8), rub, [X, -.17, Z]);
+    rotor(g, X, Z, .108, (() => { const m = new THREE.Mesh(propBlade(.27), look.plastic('#30373d', { roughness: .3, side: THREE.DoubleSide })); m.castShadow = true; return m; })(), .27, '#cdd6dd');
+  }
+  // Flight controller stack between the plates.
+  b.add(rbox(.15, .009, .15, .003), board, [0, .04, 0]); b.add(rbox(.15, .009, .15, .003), board, [0, .085, 0]); for (const [x, z, w, d, h] of [[.02, .015, .05, .05, .01], [-.045, -.03, .03, .035, .009], [.05, -.045, .02, .028, .008], [-.04, .045, .035, .018, .012], [.055, .05, .016, .016, .01]]) { b.add(rbox(w, h, d, .002), black, [x, .094, z]); b.add(rbox(w, h, d, .002), black, [z, .049, x]); } for (const x of [-.063, .063]) for (const z of [-.063, .063]) b.add(new THREE.CylinderGeometry(.01, .01, .1, 10), rub, [x, .06, z]);
+  // Battery on top with a strap, leads and connector.
+  b.add(rbox(.34, .1, .15, .014, 3), wrap, [-.005, .212, 0]); b.add(rbox(.2, .102, .152, .012, 3), pale, [.03, .212, 0]); b.add(rbox(.14, .104, .154, .012, 3), wrap, [.03, .212, 0]); b.add(rbox(.05, .112, .164, .012, 3), mark, [-.075, .21, 0]); b.add(rbox(.026, .02, .04, .004), alu, [-.075, .268, .03]);
+  for (const [z, m] of [[.022, red], [-.022, rub]]) b.add(wire([[-.17, .23, z], [-.225, .235, z], [-.26, .19, z * .7], [-.262, .13, z * .5]], .0095), m); b.add(rbox(.04, .055, .045, .006), xt, [-.262, .105, 0]); for (const [z, m] of [[.012, red], [-.012, rub]]) b.add(wire([[-.262, .08, z], [-.25, .055, z], [-.18, .05, z], [-.075, .05, z * 2]], .0085), m);
+  // Nose: printed camera mount, lens; tail: two antennas in tubes.
+  b.add(rbox(.05, .085, .1, .012), tpu, [.225, .08, 0]); b.add(new THREE.CylinderGeometry(.026, .03, .035, 24), black, [.262, .085, 0], [0, 0, -Q]); b.add(new THREE.CylinderGeometry(.017, .017, .003, 20), look.glass('#28303c', { opacity: .95 }), [.281, .085, 0], [0, 0, -Q]); b.add(rbox(.012, .012, .1, .003), mark, [.246, .13, 0]);
+  for (const s of [1, -1]) { b.add(new THREE.CylinderGeometry(.005, .005, .26, 8), rub, [-.29, .2, s * .11], [s * .55, 0, .5]); b.add(new THREE.CylinderGeometry(.0085, .0085, .04, 8), tpu, [-.232, .11, s * .05], [s * .55, 0, .5]); }
+  const body = b.into(new THREE.Group()); g.add(body); g.body = body;
+}

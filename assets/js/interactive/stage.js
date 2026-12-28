@@ -1,5 +1,6 @@
 // Shared plumbing for every demo: 3D stage, 2D canvas, controls, animation loop.
 import * as THREE from './lib/three.module.min.js';
+import { studio } from './looks.js';
 export { THREE };
 
 export const C = { night: '#06182a', deep: '#0a2a40', sea: '#17607a', foam: '#d9ecef', paper: '#eef3f4',
@@ -18,7 +19,7 @@ export function loop(el, fn) {
     if (awake) raf = requestAnimationFrame(tick);
   };
   const go = () => { if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  new IntersectionObserver(e => { on = e[0].isIntersecting; go(); }, { rootMargin: '60px' }).observe(el);
+  new IntersectionObserver(e => { on = e.at(-1).isIntersecting; go(); }, { rootMargin: '60px' }).observe(el);
   if (!awake) ['pointerdown', 'keydown', 'input'].forEach(k => el.addEventListener(k, () => { awake = true; go(); }));
   return go;
 }
@@ -54,7 +55,7 @@ export function stage3d(root, { target = [0, 0, 0], dist = 6, az = .7, el = .4, 
   if (fog) scene.fog = new THREE.Fog(bg, dist * fog, dist * fog * 3.2);
   const cam = new THREE.PerspectiveCamera(fov, 1, .02, 400);
   const o = { target: new THREE.Vector3(...target), dist, az, el, spin: 0 };
-  lights(scene, dist);
+  lights(scene, dist); studio(r, scene);
   const cv = r.domElement; let hold = null;
   const s = { r, scene, cam, o, view, cv, grab: null };
   cv.addEventListener('pointerdown', e => {
@@ -81,9 +82,9 @@ export function stage3d(root, { target = [0, 0, 0], dist = 6, az = .7, el = .4, 
 }
 
 export function lights(scene, span = 6) {
-  scene.add(new THREE.HemisphereLight('#bfe3f2', '#1b3a45', 1.5));
+  scene.add(new THREE.HemisphereLight('#bfe3f2', '#1b3a45', .9));
   const k = new THREE.DirectionalLight('#ffe2b0', 3); k.position.set(span * .8, span * 1.4, span * .6); k.castShadow = true;
-  k.shadow.mapSize.setScalar(1024); k.shadow.normalBias = .02;
+  k.shadow.mapSize.setScalar(2048); k.shadow.normalBias = .02;
   Object.assign(k.shadow.camera, { left: -span, right: span, top: span, bottom: -span, far: span * 5 }); scene.add(k);
   const b = new THREE.DirectionalLight('#6fc3e8', 1.4); b.position.set(-span, span * .5, -span); scene.add(b);
   return k;
