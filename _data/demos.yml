@@ -60,11 +60,11 @@ climber:
   note: "An illustration on a made-up ship, with the robot modeled from photos. Magnet pull follows a fit to the measured wheel data below. Friction of 0.5 and equal wheel loads are assumed, and the number of magnets and the field lines are illustrative. The mapping and route planning run live on this page and are simplified, not the robot's own software."
   alt: "Three-wheeled robot with black rings, red wiring and a spinning LiDAR steering around yellow fittings on the side of a ship in dry dock, beside the map it is building"
 hopper:
-  name: "A tail that suits its body"
-  line: "A two-legged hopping robot with a two-axis tail, running on my own controller in a MuJoCo simulation."
+  name: "A hopper built for speed"
+  line: "A two-legged hopping robot with a two-axis tail, optimized to follow speed commands up to 3 m/s in simulation."
   go: "Make it hop"
-  hint: "Pick a body size and a tail length on the map. Shrink the body or cut the tail and it falls. Then switch the controller to Tuned to this body and watch more of the map turn yellow."
-  note: "Runs my simulation of a robot with 30 cm legs at half speed, drawn larger. It moves as if on a rail, so sideways turning is estimated, not simulated. Each square is a 30-second run with a 20° sideways swing. The robot's look is an illustration, and animal tail lengths are approximate."
+  hint: "Drag the speed command and watch the robot follow it. Switch to the starting design to see it fall. Change body and tail shows which shapes can hop at a slower target speed."
+  note: "Runs my MuJoCo simulation of a robot with 30 cm legs at half speed, drawn larger. It moves as if on a rail, so sideways turning is estimated, not simulated. At 3 m/s some motors run above their continuous rating, so that speed suits short sprints. In the body and tail map, each square is a 30-second run with a 20° sideways swing. The robot's look is an illustration, and animal tail lengths are approximate."
   alt: "Two-legged hopping robot with red coil springs and a weighted tail on a lab track, beside a map of body sizes and tail lengths"
   repo: Concurrent-Optimization
 attitude:

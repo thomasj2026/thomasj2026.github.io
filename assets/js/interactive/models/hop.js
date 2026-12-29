@@ -237,7 +237,7 @@ ${P.leg === 'three' ? ` <equality>${['l', 'r'].map(n => `<joint joint1="ankle_${
 // one set for light legs (knee motor beside the hip), one for heavy legs (knee motor on the knee)
 export const K_HIP = { wp: 3.0654, zp: 2.783, wt: 1.9156, wf: 0.1228, zt: 3.4033, place: 0.1725, vi: 0.1242, spin: 0.3746, swing: 1.2922, tuck: 0.9886, wl: 11.6212, zl: 0.5102, push: 0.1145, tf: 0.5199, vf: 0.1634, ws: 19.713, zs: 0.4372, ff: 0.0001 };
 export const K_KNEE = { wp: 3.9232, zp: 2.4756, wt: 5.0677, wf: 0.1448, zt: 5.1707, place: 0.2851, vi: 0.1051, spin: 0.2626, swing: 0.7264, tuck: 0.4281, wl: 8.3503, zl: 0.4531, push: 0.1799, tf: 0.3193, vf: 0.4728, ws: 15.4275, zs: 0.3037, ff: 0.2744 };
-const gains = R => R.low ? K_KNEE : K_HIP;
+const gains = R => R.K ??= { ...(R.low ? K_KNEE : K_HIP), ...R.P.K }; // a design can bring its own gains
 
 export class Controller {
   constructor(R) {
@@ -398,4 +398,4 @@ export class Stats {
 }
 
 
-export const MOTORS = [{"name": "GIM3505-8", "peak": 1.79, "rated": 0.67, "rpm": 400.0, "mass": 0.084, "ratio": 8.0, "d": 0.043, "h": 0.023600000000000003, "J": 6.009999999999999e-07}, {"name": "RobStride 05", "peak": 5.5, "rated": 1.6, "rpm": 480.0, "mass": 0.191, "ratio": 7.75, "d": 0.046, "h": 0.044, "J": 1.165e-05}, {"name": "AKE60-8", "peak": 12.5, "rated": 5.0, "rpm": 240.0, "mass": 0.26, "ratio": 8.0, "d": 0.069, "h": 0.025, "J": 6.474e-05}, {"name": "RobStride 00", "peak": 14.0, "rated": 5.0, "rpm": 315.0, "mass": 0.31, "ratio": 10.0, "d": 0.057, "h": 0.051, "J": 9.999999999999999e-06}];
+export const MOTORS = [{"name": "RobStride 05", "peak": 5.5, "rated": 1.6, "rpm": 480.0, "mass": 0.191, "ratio": 7.75, "d": 0.046, "h": 0.044, "J": 1.165e-05}, {"name": "GIM3505-8", "peak": 1.79, "rated": 0.67, "rpm": 400.0, "mass": 0.084, "ratio": 8.0, "d": 0.043, "h": 0.023600000000000003, "J": 6.009999999999999e-07}, {"name": "GIM4305-10", "peak": 3.82, "rated": 1.05, "rpm": 402.0, "mass": 0.14, "ratio": 10.0, "d": 0.053, "h": 0.026, "J": 9.999999999999999e-06}, {"name": "EduLite 05", "peak": 6.0, "rated": 1.8, "rpm": 430.0, "mass": 0.242, "ratio": 9.0, "d": 0.046, "h": 0.044, "J": 7.609999999999999e-06}, {"name": "AKE60-8", "peak": 12.5, "rated": 5.0, "rpm": 240.0, "mass": 0.26, "ratio": 8.0, "d": 0.069, "h": 0.025, "J": 6.474e-05}, {"name": "RobStride 00", "peak": 14.0, "rated": 5.0, "rpm": 315.0, "mass": 0.31, "ratio": 10.0, "d": 0.057, "h": 0.051, "J": 9.999999999999999e-06}, {"name": "AK70-10", "peak": 24.8, "rated": 8.3, "rpm": 480.0, "mass": 0.521, "ratio": 10.0, "d": 0.089, "h": 0.05025, "J": 7.535e-05}];

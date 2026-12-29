@@ -18,11 +18,20 @@ header:
 
 I use hardware, control and reinforcement learning to study how animals move with their tails, and how that changes with the size and shape of the body and tail. I work on two- and four-legged robots, supervised by Steve Heim.
 
+## Built to follow a speed
+
+The demo compares a starting design with one found by optimizing the body, tail, leg stiffness, motors and controller gains together. Both have 30 cm legs. I gave both the same 48 tests of 30 seconds each, with a speed command that kept changing between 0 and 3 m/s:
+
+- **Starting design:** fell in all 48.
+- **Optimized design:** fell in none, and stayed within 0.05 m/s of the command on average. It holds 3 m/s, about 10 leg lengths per second.
+
+The biggest changes were legs about six times stiffer and knee motors moved up to the hip, which makes the legs lighter to swing. The tail matters too: without it, the optimized robot fell in 4 of 24 tests.
+
 ## Why the body, tail and controller go together
 
-A red kangaroo's tail is about three quarters as long as its head and body. A kangaroo rat's is about one and a half times as long. In the demo above, with one controller for every robot, smaller bodies need longer tails to keep hopping.
+A red kangaroo's tail is about three quarters as long as its head and body. A kangaroo rat's is about one and a half times as long. In the demo's body and tail map, with one controller for every robot, smaller bodies need longer tails to keep hopping.
 
-The controller matters just as much. I tested 72 pairs of body size and tail length in simulation:
+The controller matters just as much. I tested 72 pairs of body size and tail length in simulation, at a target of 0.5 m/s:
 
 - **One controller for all of them:** 22 pairs met the hopping target.
 - **A controller tuned to each one:** 47 pairs met it. The largest bodies still missed because they overworked the motors.
