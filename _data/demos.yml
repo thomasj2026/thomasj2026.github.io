@@ -66,6 +66,7 @@ hopper:
   hint: "Pick a body size and a tail length on the map. Shrink the body or cut the tail and it falls. Then switch the controller to Tuned to this body and watch more of the map turn yellow."
   note: "Runs my simulation of a robot with 30 cm legs at half speed, drawn larger. It moves as if on a rail, so sideways turning is estimated, not simulated. Each square is a 30-second run with a 20° sideways swing. The robot's look is an illustration, and animal tail lengths are approximate."
   alt: "Two-legged hopping robot with red coil springs and a weighted tail on a lab track, beside a map of body sizes and tail lengths"
+  repo: Concurrent-Optimization
 attitude:
   name: "Quadrotor flight with Vicon and IMU"
   line: "State estimation and control for quadrotors at Cornell's GeoDesiC Lab."
