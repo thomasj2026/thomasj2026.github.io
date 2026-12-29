@@ -20,7 +20,7 @@ gallery:
     caption: "Wheel pull-off testing: Investigating compliant magnetic wheel designs with 95A TPU"
   - file: rip-wheel-curves.png
     alt: "Chart of pull force against height for three runs of the printed magnetic wheel, peaking between 379 and 389 N just above the plate and falling as the wheel lifts away"
-    caption: "Force curves from this wheel test: three runs, with peaks of 379, 387 and 389 N. The shaded part is where the wheel is still pressed on the plate."
+    caption: "Force curves from this 95A TPU wheel test: three runs, with peaks of 379, 387 and 389 N. The shaded part is where the wheel is still pressed on the plate."
   - file: rip-wheel-test.jpg
     alt: "Magnetic wheel prototype mounted in a tensile testing machine above a steel plate"
     caption: "Verifying adhesion force for final curvature and magnet geometry design"

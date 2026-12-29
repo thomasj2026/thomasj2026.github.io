@@ -32,13 +32,13 @@ function filter() {
   }; return F;
 }
 export function flight() {
-  const S = { path: 'helix', speed: 1.6, wind: 0, bad: .02, mode: 'both', p: V(), v: V(), q: new Quaternion(), w: V(), ref: V(), rv: V(), ra: V(), th: 0, t: 0, blind: 0, lost: 0, seen: 0, est: filter(), crashes: 0, thrust: G, glitch: 0 };
-  const M = { p: V(), v: V(), q: new Quaternion(), w: V(), t: -1, lp: V(), lq: new Quaternion() }, BA = V(.12, -.15, .1), BG = V(.03, -.025, .035), a = V(), b = V(), c = V(), d = V(), f = V(), I = V(), n = V(), am = V(), gm = V(), mp = V(), mq = new Quaternion(), dq = new Quaternion(), qd = new Quaternion(), tau = V(), gust = V(), qi = new Quaternion(), mat = new Matrix4(); let from = 'helix', mixU = 1, rate = 1, count = 0;
+  const S = { path: 'helix', speed: 1.6, gap: 1, every: 6, wait: 5, drift: 0, last: null, bad: .02, mode: 'both', p: V(), v: V(), q: new Quaternion(), w: V(), ref: V(), rv: V(), ra: V(), th: 0, t: 0, blind: 0, lost: 0, seen: 0, est: filter(), crashes: 0, thrust: G, glitch: 0 };
+  const M = { p: V(), v: V(), q: new Quaternion(), w: V(), t: -1, lp: V(), lq: new Quaternion() }, BA = V(.12, -.15, .1), BG = V(.03, -.025, .035), a = V(), b = V(), c = V(), d = V(), f = V(), I = V(), n = V(), am = V(), gm = V(), mp = V(), mq = new Quaternion(), dq = new Quaternion(), qd = new Quaternion(), tau = V(), qi = new Quaternion(), mat = new Matrix4(); let from = 'helix', mixU = 1, rate = 1, count = 0;
   const LEAD = .14, kick = V(); let kt = 0; const at = (dt, o) => { const th = S.th + rate * dt, u = sm(clamp(mixU + dt / 2.5, 0, 1)), A = PATHS[from](th), B = PATHS[S.path](th); return o.set(A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, A[2] + (B[2] - A[2]) * u); };
   const aim = () => { const h = .02; at(0, S.ref); at(h, a); at(-h, b); S.rv.copy(a).sub(b).multiplyScalar(.5 / h); at(LEAD, c); at(LEAD + h, a); at(LEAD - h, b); S.ra.copy(a).add(b).addScaledVector(c, -2).multiplyScalar(1 / h / h); }; // the wanted push is read slightly ahead, because the body takes time to tilt
   S.go = k => { if (k === S.path) return; from = S.path; S.path = k; mixU = 0; };
   S.reset = () => { aim(); S.p.copy(S.ref); S.v.copy(S.rv); S.q.identity(); S.w.set(0, 0, 0); I.set(0, 0, 0); S.est.reset(S.p, S.v, S.q); M.p.copy(S.p); M.v.copy(S.v); M.q.copy(S.q); M.w.set(0, 0, 0); M.t = S.t; S.blind = S.lost = 0; }; rate = S.speed / SIZE[S.path]; S.reset();
-  S.push = v => { kick.copy(v).multiplyScalar(1 / .15); kt = .15; }; S.block = s => { S.blind = s; };
+  S.push = v => { kick.copy(v).multiplyScalar(1 / .15); kt = .15; }; S.block = s => { S.blind = s; S.drift = S.lost = 0; };
   S.sense = k => { S.mode = k; I.set(0, 0, 0); if (k !== 'imu') S.reset(); else S.lost = 0; };
   // What the controller believes: the filter, or poses alone with speeds taken from their differences
   const belief = () => S.mode === 'pose' ? M : S.est;
@@ -50,12 +50,14 @@ export function flight() {
     f.copy(S.ra).addScaledVector(S.rv, .28).addScaledVector(a, -9).addScaledVector(b, -5).addScaledVector(I, -4); f.y += G; f.y = Math.max(2, f.y); const side = Math.hypot(f.x, f.z), most = f.y * 1.1; if (side > most) { f.x *= most / side; f.z *= most / side; }
     c.copy(f).normalize(); d.set(0, 0, 1).cross(c).negate().normalize(); /* nose toward +x */ d.set(1, 0, 0).addScaledVector(c, -c.x).normalize(); n.copy(d).cross(c); qd.setFromRotationMatrix(mat.makeBasis(d, c, n));
     logq(qi.copy(e.q).invert().multiply(qd), d); n.copy(S.mode === 'pose' ? M.w : n.copy(gm).sub(S.est.bg)); tau.copy(d).multiplyScalar(190).addScaledVector(n, -24); tau.clampLength(0, 90); a.set(0, 1, 0).applyQuaternion(e.q); const T = clamp(f.dot(a), 1.5, 2.4 * G);
-    // Vehicle: thrust along its own up axis, light drag against the wind
-    S.thrust += (T - S.thrust) * H * 30; S.w.addScaledVector(tau, H); rot(S.q, S.w, H, dq); gust.addScaledVector(gust, -H / .6).addScaledVector(noise(n, S.wind * .55), Math.sqrt(H)); b.set(-S.wind, 0, S.wind * .35).add(gust).sub(S.v).multiplyScalar(.28); if (kt > 0) { kt -= H; b.add(kick); } a.set(0, S.thrust, 0).applyQuaternion(S.q).add(b); am.copy(a); a.y -= G; S.v.addScaledVector(a, H); S.p.addScaledVector(S.v, H);
+    // Vehicle: thrust along its own up axis, light air drag
+    S.thrust += (T - S.thrust) * H * 30; S.w.addScaledVector(tau, H); rot(S.q, S.w, H, dq); b.copy(S.v).multiplyScalar(-.28); if (kt > 0) { kt -= H; b.add(kick); } a.set(0, S.thrust, 0).applyQuaternion(S.q).add(b); am.copy(a); a.y -= G; S.v.addScaledVector(a, H); S.p.addScaledVector(S.v, H);
     // IMU at 400 Hz: specific force and turning rate in body axes, each with a bias and noise
     am.applyQuaternion(qi.copy(S.q).invert()).add(BA).add(noise(n, .25)); gm.copy(S.w).add(BG).add(noise(n, .02)); if (S.mode !== 'pose') S.est.predict(am, gm, H);
     // Motion capture at 100 Hz: a little noise, and now and then a frame with swapped markers
-    if (S.blind > 0) S.blind -= H; S.lost = S.blind > 0 || S.mode === 'imu' ? S.lost + H : 0; S.glitch = Math.max(0, S.glitch - H);
+    // Every so often the frames stop reaching the drone for S.gap seconds, and only the IMU is left
+    if (S.gap > 0 && S.mode !== 'imu' && (S.wait -= H) <= 0) { S.block(S.gap); S.wait = S.every + S.gap; }
+    if (S.blind > 0) { S.blind -= H; S.drift = Math.max(S.drift, S.off()); if (S.blind <= 0) S.last = [S.lost + H, S.drift]; } S.lost = S.blind > 0 || S.mode === 'imu' ? S.lost + H : 0; S.glitch = Math.max(0, S.glitch - H);
     if (count++ % 4 === 0 && S.blind <= 0 && S.mode !== 'imu') {
       mp.copy(S.p).add(noise(n, .0006)); mq.copy(S.q); rot(mq, noise(n, .004), 1, dq); if (Math.random() < S.bad) { mp.add(noise(n, 1).normalize().multiplyScalar(.12 + .15 * Math.random())); rot(mq, noise(n, .5), 1, dq); S.glitch = .12; }
       if (S.mode === 'both') { if (S.est.correct(mp, mq, .0012, .006)) S.seen = 0; else if (++S.seen > 40) { S.est.reset(mp, S.est.v, mq); S.seen = 0; } } // forty misses in a row means the filter is wrong, not the cameras

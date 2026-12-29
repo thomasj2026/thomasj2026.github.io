@@ -2,11 +2,11 @@
 // C = 850 mm for coarse curtains. T = 0.5 s reproduces the project's 1.65 m; that T is inferred, not measured.
 // x = 0 is the edge of the danger zone. The curtain sees the body, so an outstretched arm (C) gets past it first.
 import { THREE, C, stage3d, loop, controls, clamp, lerp } from '../stage.js';
-const K = 1.6, REACH = .85, BEAMS = [.3, .7, 1.1], ZB = -1.18, ZF = 1.3, XL = -1.93, Q = Math.PI / 2; // three beam heights, posts at ZB and ZF
+const K = 1.6, REACH = .85, Q = Math.PI / 2;
 export const need = T => K * T + REACH;
 export default async function (root) {
   const s = stage3d(root, { dist: 5.9, az: 1.12, el: .33, target: [.62, .62, .2], min: 2.4, max: 9, fov: 36, bg: '#0a141c' }), ui = controls(root), narrow = () => s.view.clientWidth < 560; if (narrow()) { s.o.dist = 7; s.o.target.set(.5, .8, .2); }
-  const [{ scara, cell, stand, decal, TOP }, { humanoid }] = await Promise.all([import('../models/scara.js'), import('../models/humanoid.js')]), R = scara(), P = await humanoid(REACH), room = cell(); s.scene.add(room, R, P);
+  const [{ scara, cell, decal, TOP }, { humanoid }, { curtain, glow, ZF }] = await Promise.all([import('../models/scara.js'), import('../models/humanoid.js'), import('../models/curtain.js')]), R = scara(), P = await humanoid(REACH), room = cell(); s.scene.add(room, R, P);
   s.scene.environmentIntensity = .6; for (const l of s.scene.children) if (l.isDirectionalLight) l.intensity *= l.castShadow ? .62 : .3; const lamp = new THREE.PointLight('#fff1d8', 5, 7, 1.8); lamp.position.set(.3, 2.9, 1.2); s.scene.add(lamp);
   let S = 1.65, T = .5, px = narrow() ? 2.3 : 2.85, goal = null, off = 0, trip = false, ts = 0, brake = 1, ph = .6, hit = '', done = false, dragged = false, drag = false, gait = 0, amt = 0, last = px;
   const reset = () => { px = narrow() ? Math.max(2.3, S + .4) : Math.max(2.85, S + .6); last = px; goal = null; trip = done = false; brake = 1; hit = ''; };
@@ -14,13 +14,7 @@ export default async function (root) {
   ui.buttons(['Walk in', () => { reset(); dragged = true; goal = REACH; }, 1], ['Use the ISO distance', () => sd.set(Math.round(need(T) * 20) / 20)]);
   const rn = ui.read('Required distance', 'sun'), rs = ui.read('Robot'), rr = ui.read('Result');
 
-  // Beams, glow plane and three stands
-  const glow = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), red = '#ff2a1c';
-  const haze = decal(1, 1, (x, w) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, w); for (const b of BEAMS) { const y = w * (1 - (b - .2) / 1.0), l = x.createLinearGradient(0, y - w * .2, 0, y + w * .2); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,.75)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillRect(0, y - w * .2, w, w * .4); } x.globalCompositeOperation = 'lighter'; x.fillStyle = 'rgba(255,255,255,.2)'; x.fillRect(0, 0, w, w); }, 256);
-  const side = new THREE.Group(), front = new THREE.Group(), pMat = glow(red, .42), fMat = glow(red, .07), core = glow('#ff6a50', .95), halo = glow(red, .3), faint = glow('#ff6a50', .3), rod = new THREE.CylinderGeometry(1, 1, 1, 10).rotateX(Q); pMat.map = fMat.map = haze;
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateY(Q), pMat); plane.position.y = .7; side.add(plane); const segs = BEAMS.flatMap(y => [0, 1].map(k => { const a = new THREE.Mesh(rod, core), b = new THREE.Mesh(rod, halo); a.position.y = b.position.y = y; side.add(a, b); return { k, a, b }; }));
-  const fp = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), fMat); fp.position.y = .7; front.add(fp); const fr = BEAMS.map(y => { const b = new THREE.Mesh(new THREE.CylinderGeometry(.003, .003, 1, 8).rotateZ(Q), faint); b.position.y = y; front.add(b); return b; }); front.position.z = ZF;
-  const back = stand(0), corner = stand(Math.PI), left = stand(Q); back.position.set(S, 0, ZB); corner.position.set(S, 0, ZF); left.position.set(XL, 0, ZF); s.scene.add(side, front, back, corner, left);
+  const beams = curtain(); s.scene.add(beams);
 
   // Edge of the danger zone, and the ruler on the floor in front of the cell
   const zone = new THREE.Mesh(new THREE.PlaneGeometry(1.76, .95).rotateY(Q), glow(C.coral, .1)); zone.position.set(.002, TOP + .475, 0); s.scene.add(zone); const RZ = 1.58;
@@ -51,13 +45,10 @@ export default async function (root) {
     ph += dt * 1.25 * brake;
   };
   const draw = () => {
-    const req = need(T), short = S < req - 1e-6, moving = brake > .001, zf = ZF - .06, zb = ZB + .06;
+    const req = need(T), short = S < req - 1e-6, moving = brake > .001;
     const q1 = .5 * Math.sin(ph); R.pose(q1, q1 + .75 * Math.sin(ph * 1.6 + 1.2), .3 * Math.sin(ph * .8), .03 * Math.sin(ph * .7));
     const d = px - last; last = px; gait += d * 4.4; amt = lerp(amt, Math.abs(d) > 1e-5 ? 1 : 0, .12); const up = clamp((Math.max(S, REACH) + .95 - px) / .7, 0, 1); P.position.x = px; P.set(gait, amt, up * up * (3 - 2 * up));
-    // A body in the plane blocks the far part of each beam.
-    const cutAt = Math.abs(px - S) < .17 ? .2 : null; for (const { k, a, b } of segs) { const z0 = k ? (cutAt ?? 0) : zb, z1 = k ? zf : (cutAt ?? 0), on = !(cutAt != null && !k); a.visible = b.visible = on; for (const [m, r] of [[a, .0035], [b, .012]]) { m.scale.set(r, r, z1 - z0); m.position.z = (z0 + z1) / 2; } }
-    plane.scale.set(1, 1, zf - (cutAt ?? zb)); plane.position.z = (zf + (cutAt ?? zb)) / 2; pMat.opacity = trip ? .2 : .42; halo.opacity = trip ? .16 : .3; side.position.x = back.position.x = corner.position.x = S; fp.scale.x = S - XL - .1; fp.position.x = (S + XL) / 2; for (const b of fr) { b.scale.x = S - XL - .1; b.position.x = (S + XL) / 2; }
-    for (const l of [back, corner, left]) l.lamp.emissive.set(trip ? '#ff3a20' : '#38e08a');
+    beams.show(S, px, trip);
     zone.material.opacity = .035 + .075 * brake; rGrey.scale.x = REACH; rGrey.position.x = REACH / 2; rSun.scale.x = K * T; rSun.position.x = REACH + K * T / 2; for (const t of ticks) t.visible = t.position.x < req; mark.position.set(S, .005, (ZF + .17 + RZ + .13) / 2); mark.scale.z = RZ + .13 - ZF - .17; mark.material.color.set(short ? C.coral : C.mint);
     s.render(); legend(); tc.textContent = `Curtain at ${S.toFixed(2)} m`; tc.style.color = short ? '#ff917a' : C.mint; tp.style.display = dragged ? 'none' : ''; const boxes = [place(tz, -.25, TOP + 1.02, .5)]; let c = place(tc, S, 1.86, ZF); for (let i = 0; i < 5 && boxes.some(b => clash(b, c)); i++) c = place(tc, S, 1.98 + i * .12, ZF); boxes.push(c); if (!dragged) { let t = place(tp, px, 1.84, 0); for (let i = 0; i < 6 && boxes.some(b => clash(b, t)); i++) t = place(tp, px, 1.94 + i * .1, 0); }
     rn(req.toFixed(2) + ' m', short); rs(!moving ? 'stopped' : trip ? 'stopping' : 'running'); rr(hit || (short ? 'Curtain too close' : 'Distance is safe'), hit ? hit[0] === 'R' : short);
