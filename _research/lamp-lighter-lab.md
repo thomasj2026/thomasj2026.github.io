@@ -4,6 +4,7 @@ excerpt: "Concurrent optimization of robotic hardware and control for bipedal an
 demo: hopper
 collection: research
 role: "Graduate Research Assistant · Lamp Lighter Lab"
+school: "Cornell University"
 dates: "Nov 2026 – Present"
 tech: ["Reinforcement learning", "MuJoCo", "PyTorch"]
 date: 2026-11-01

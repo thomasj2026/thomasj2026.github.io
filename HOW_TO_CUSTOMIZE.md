@@ -34,7 +34,7 @@ The text on the home page opening scene is in `_pages/home.html`.
 
 1. Copy a file in `_portfolio/`, for example `portfolio-8.md`, and give it a new number.
 2. Change the title, excerpt, role, dates, tech, date and gallery. Photos go in `images/portfolio/`. `teaser` is the tile photo.
-3. Projects are sorted by `date`, newest first. Add `top: 1`, `top: 2` and so on to pin a project ahead of the rest. No other file needs a change.
+3. Projects are sorted by `date`, newest first. Add `top: 1`, `top: 2` and so on to pin a project ahead of the rest. On the Projects and Research pages the heading comes from `role: "Role · Organization"`, and the line below it from the organization, an optional `school:` and `dates:`. No other file needs a change.
 
 A project without a `demo:` line shows its teaser photo instead of a demo. It is listed under Projects but not on the home page.
 
@@ -43,7 +43,7 @@ To add a demo:
 1. Write `assets/js/interactive/demos/<key>.js`. Copy a short existing one to start. It exports one function that receives the demo box.
 2. Add a `<key>:` entry to `_data/demos.yml`.
 3. Add `demo: <key>` to the project file.
-4. Save a picture of it as `images/stills/<key>.jpg`. It shows on the tile until the video loads, and when the demo cannot run. A short video in `images/clips/<key>.mp4` plays on the tile, and hovering shows the teaser photo. Without it the teaser photo is used on the tile.
+4. Save a picture of it as `images/stills/<key>.jpg`. It shows on the tile until the video loads, and when the demo cannot run. A short video in `images/clips/<key>.mp4` plays on the tile (1600x1008, with a 960x604 copy for phones in `images/clips/small/`), and hovering shows the teaser photo. Without it the teaser photo is used on the tile.
 
 
 ## Replace a 3D model

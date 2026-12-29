@@ -4,10 +4,14 @@ excerpt: "Soft robotics manta ray, supervised by Tianlu Wang."
 demo: manta
 collection: research
 role: "Soft Robotics Research Assistant · SAIL Lab"
+school: "University of Hawaiʻi at Mānoa"
 dates: "May 2024 – May 2025"
 gallery:
   - file: soft-fin.jpg
     alt: "Soft robotic manta ray with pneumatic fins in a water tank"
+  - file: sail-setup.jpg
+    alt: "Bench setup: the manta ray robot beside an Arduino Uno, a breadboard, a power supply and a red 3D-printed frame where two servo motors drive two syringes through gears"
+    caption: "Bench setup: two servos push and pull the syringes that drive the fins"
   - file: sail-design-drawing.png
     alt: "Design drawings of the soft robotic manta ray body and fin with dimensions, plus the pneumatic bending actuator"
     caption: "Design drawings: manta ray body and fin geometry, and the pneumatic bending actuator dimensions"
@@ -38,6 +42,11 @@ I designed and iterated pectoral fin prototypes cast in Dragon Skin silicone fro
 ### How it works
 
 Each fin carries a soft actuator made of seven silicone cells on a flat strip. Raising the air pressure makes the cells swell and push against each other, which curls the fin down. Lowering it below the surrounding pressure lifts the fin slightly. Switching between the two makes the fin flap.
+
+The air comes from two syringes in a 3D-printed frame. An Arduino Uno turns two servo motors, and gears turn that rotation into a straight push or pull on each plunger. Clear tubes carry the air to the fins.
+
+![Bench setup: the manta ray robot beside an Arduino Uno, a breadboard, a power supply and a red 3D-printed frame where two servo motors drive two syringes through gears]({{ site.baseurl }}/images/portfolio/sail-setup.jpg)
+*Bench setup: the robot, the Arduino and power supply, and the servo-driven syringes.*
 
 ### What I did
 

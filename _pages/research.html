@@ -4,6 +4,6 @@ title: "Research"
 permalink: /research/
 description: "Research by Thomas Istvan at Cornell University and the University of Hawai'i at Mānoa."
 ---
-{% assign rs = site.research | where_exp: "p", "p.section != 'experience'" | sort: "date" | reverse %}<section class="sec top" data-tone="light"><h1>Research</h1>
-<p class="lead" style="margin-bottom:clamp(36px,4vw,60px)">Lab work at Cornell University and the University of Hawai'i at Mānoa.</p>
-<div class="tiles">{% for p in rs %}{% include tile.html post=p %}{% endfor %}</div></section>
+{% assign rs = site.research | where_exp: "p", "p.section != 'experience'" | sort: "date" | reverse %}<section class="sec top" data-tone="dark"><h1>Research</h1>
+<p class="lead">Lab work at Cornell University and the University of Hawai'i at Mānoa.</p></section>
+{% for p in rs %}{% include role.html post=p n=forloop.index0 %}{% endfor %}

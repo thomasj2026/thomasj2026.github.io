@@ -5,6 +5,7 @@ top: 1
 demo: vessel
 collection: portfolio
 role: "Lead Systems Engineer · Team Kanaloa"
+school: "University of Hawaiʻi at Mānoa"
 dates: "Aug 2025 – May 2026"
 tech: ["ROS2", "C++", "PID control", "FEA", "Gazebo", "Sensor Fusion"]
 gallery:

@@ -4,6 +4,7 @@ excerpt: "Infrastructure inspection robot, supervised by A. Trimble."
 demo: climber
 collection: research
 role: "Mobile Robotics Research Assistant · RIP Lab"
+school: "University of Hawaiʻi at Mānoa"
 dates: "May 2024 – Jul 2026"
 gallery:
   - file: climbing-robot.jpg
