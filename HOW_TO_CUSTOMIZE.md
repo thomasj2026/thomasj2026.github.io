@@ -28,7 +28,7 @@ The teaching text comes from `_teaching/2026-fall-cornell-ta.md`. Travel places 
 
 `_data/demos.yml` has one entry per demo: its name, one-line summary, hint, note, image description and GitHub repo. The name and summary are also used on the project scenes. The longer write-up, dates, role and photos are in the project's own file in `_portfolio/` or `_research/`.
 
-The text on the home page opening scene is in `_pages/home.html`.
+The text on the home page opening scene is in `_pages/home.html`. The scene follows the visitor's own clock. Add `?time=18:30` to the home page address to see another time of day.
 
 ## Add a project
 
@@ -58,6 +58,8 @@ Each robot has its own file in `assets/js/interactive/models/`, such as `vessel.
 | Home page text | `_pages/home.html` |
 | Home page 3D scene and camera stops | `assets/js/interactive/home.js` |
 | Waimea Bay itself (photos and scans in `assets/models/bay/`) | `assets/js/interactive/models/bay.js` |
+| Colors of the sky, sea and light through the day | `assets/js/interactive/models/daylight.js` |
+| Fruit on the picnic table | `assets/js/interactive/models/fruit.js` |
 | Obstacles on the ship's hull | `snags` in `assets/js/interactive/models/ship.js` |
 | Colors, type and layout | `assets/css/interactive.css` |
 | Page frame and footer | `_layouts/studio.html` |

@@ -42,6 +42,8 @@ header:
 
 Designed and developed a 50-lb robot that inspects and climbs steel surfaces using magnetic adhesion, from the magnet geometry through the sensor-fusion software that keeps it stable.
 
+The robot maps its surroundings with LiDAR and uses SLAM to avoid obstacles as it drives.
+
 ## How it holds on
 
 The magnets only have to press the wheels against the steel. On a wall, friction from that pressure carries the weight. On a ceiling, the magnets carry it directly. The pull drops quickly as the gap to the steel grows, as the pull-off test below shows, so magnet geometry matters.

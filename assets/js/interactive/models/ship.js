@@ -90,7 +90,7 @@ export function ship(quality = 1, flip = false) { // flip letters the starboard 
 }
 
 // Things bolted or welded to the hull that the robot has to drive around: [s, z, kind]. Between the columns at z = -2.3, 0 and 2.3 the plating is clear.
-export const snags = [[2.85, -2.3, 1], [4.6, -2.3, 0], [6.4, -2.3, 2], [8.15, -2.3, 1], [2.68, 0, 2], [5.6, 0, 1], [7.4, 0, 0], [9.29, 0, 2], [2.85, 2.3, 0], [4.6, 2.3, 2], [6.4, 2.3, 1], [8.15, 2.3, 0]];
+export const snags = [[2.85, -2.3, 1], [4.6, -2.3, 0], [6.4, -2.3, 2], [8.15, -2.3, 1], [2.68, 0, 2], [5.74, 0, 1], [7.56, 0, 0], [9.29, 0, 2], [2.85, 2.3, 0], [4.6, 2.3, 2], [6.4, 2.3, 1], [8.15, 2.3, 0]];
 export function fittings() {
   const g = new THREE.Group(), yel = look.paint('#dba322'), grey = look.paint('#8d989c'), steel = look.steel({ color: '#8b9195', roughness: .45 }), dark = look.plastic('#0c0f11'), zinc = look.steel({ color: '#b9bfc0', roughness: .7 }), rust = look.plate({ color: '#6b4a35' });
   for (const [s, z, kind] of snags) {

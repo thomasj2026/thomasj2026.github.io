@@ -1,0 +1,19 @@
+// Unitree Go2 (meshes from MuJoCo Menagerie, BSD-3-Clause, go2-LICENSE.txt). +x forward, y up. pose() solves each leg so its foot lands exactly where it is told.
+import { THREE, C } from '../stage.js';
+import { look } from '../looks.js';
+import { loadCad } from '../cad.js';
+const L = .213, D = .0955, HX = .1934, HY = .0465, R = .022, Q = Math.PI / 2;
+export function dog() {
+  const g = new THREE.Group(), base = new THREE.Group(), legs = []; g.add(base); base.rotation.order = 'YZX'; const mj = new THREE.Group(); mj.rotation.x = -Q; base.add(mj); // MuJoCo axes: x forward, y left, z up
+  for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const hip = new THREE.Group(), skin = new THREE.Group(), th = new THREE.Group(), ca = new THREE.Group(); hip.position.set(sx * HX, sy * HY, 0); if (sy < 0) skin.rotation.x = Math.PI; if (sx < 0) skin.rotation.y = Math.PI; if (sx < 0 && sy < 0) { skin.rotation.set(0, 0, Math.PI); } th.position.y = sy * D; ca.position.z = -L; hip.add(skin, th); th.add(ca); mj.add(hip); legs.push({ sx, sy, hip, skin, th, ca }); }
+  const M = { black: look.anodized({ color: '#15181b', roughness: .42 }), white: look.plastic('#e9ebea', { roughness: .4 }), gray: look.plastic('#8b9197', { roughness: .4, clearcoat: .3 }), metal: look.plastic('#c4c8cb', { roughness: .34, metalness: .25, clearcoat: .3 }) }, put = (o, geo, m, z = 0) => { const q = new THREE.Mesh(geo, m); q.castShadow = q.receiveShadow = true; q.position.z = z; o.add(q); };
+  g.ready = loadCad('go2.bin', .6).then(list => { for (const { name, geometry } of list) { geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 2), 2)); const [n, m] = name.split('|'); if (n === 'base') put(mj, geometry, M[m]); for (const l of legs) { const side = l.sy > 0 ? 'L' : 'R'; if (n === 'hip') put(l.skin, geometry, M[m]); if (n === 'thigh' + side) put(l.th, geometry, M[m]); if (n === 'calf' + side) put(l.ca, geometry, M[m]); if (n === 'foot') put(l.ca, geometry, M[m], -L); } } });
+  const eye = new THREE.Mesh(new THREE.BoxGeometry(.004, .05, .006), new THREE.MeshStandardMaterial({ color: '#0b2', emissive: C.mint, emissiveIntensity: 2.5 })); eye.position.set(.327, 0, .03); mj.add(eye);
+  const v = new THREE.Vector3(), up = new THREE.Vector3();
+  // y: height of the body's centre, feet: [x, height of the sole, z] in the group's frame (front left, front right, rear left, rear right)
+  g.pose = (y, pitch, feet, roll = 0) => { base.position.y = y; base.rotation.z = pitch; base.rotation.x = roll; base.updateMatrix(); up.set(0, 0, 0);
+    legs.forEach((l, i) => { const [fx, fy, fz] = feet[i]; v.set(fx, fy + R, fz).sub(base.position).applyQuaternion(base.quaternion.clone().invert()); const X = v.x - l.sx * HX, Y = -v.z - l.sy * HY, Z = v.y, d = l.sy * D, len = Math.sqrt(Math.max(.01, Y * Y + Z * Z - d * d)), a = Math.atan2(Z, Y) - Math.atan2(-len, d), e = Math.min(2 * L - .004, Math.hypot(X, len)), c = -(Math.PI - Math.acos((2 * L * L - e * e) / (2 * L * L))), b = Math.atan2(-X, len) - c / 2; l.hip.rotation.x = a; l.th.rotation.y = b; l.ca.rotation.y = c; }); };
+  g.pose(.31, 0, legs.map(l => [l.sx * HX, 0, -l.sy * (HY + D)])); return g;
+}
+// Streaks the feet leave where they slide: a ring of flat quads.
+export function streaks(n, m, w = .03) { const o = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, w).rotateX(-Q), m, n), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), p = new THREE.Vector3(); let i = 0; o.frustumCulled = false; o.receiveShadow = true; o.count = 0; o.put = (x, y, z, turn, len) => { M4.compose(p.set(x, y, z), q.setFromAxisAngle(Y, turn), s.set(len, 1, 1)); o.setMatrixAt(i % n, M4); i++; o.count = Math.min(i, n); o.instanceMatrix.needsUpdate = true; }; o.wipe = () => { i = 0; o.count = 0; }; return o; }

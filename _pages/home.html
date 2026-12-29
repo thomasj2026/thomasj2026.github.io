@@ -4,12 +4,14 @@ title: "Thomas Istvan"
 description: "Thomas Istvan builds robots that sense, move and make decisions. Mechanical engineering master's student at Cornell University."
 layout: studio
 ---
-{% assign base_path = site.baseurl %}<section class="flight" data-tone="dark"><div class="pin"><img class="first" src="{{ base_path }}/images/stills/home.jpg" alt=""><div class="gl" aria-hidden="true"></div>
-<div class="beat"><h1>Thomas Istvan</h1><p>I build robots and the software that lets them sense, move and decide. Mechanical engineering master's student at Cornell, from Oʻahu.</p><p class="act"><a class="btn" href="#projects">See the projects</a><a href="{{ base_path }}/files/thomas_istvan_resume.pdf">Resume</a></p></div>
+{% assign base_path = site.baseurl %}<section class="flight" data-tone="dark"><div class="pin"><img class="first" alt=""><script>{ // first picture for the time of day, until the 3D scene is ready (see daylight.js)
+const q = new URLSearchParams(location.search).get('time'), h = q ? parseFloat(q) + (+q.split(':')[1] || 0) / 60 : new Date().getHours() + new Date().getMinutes() / 60;
+document.currentScript.previousElementSibling.src = '{{ base_path }}/images/stills/home' + (h < 5.4 || h >= 19 ? '-night' : h < 7.8 ? '-sunrise' : h < 16.6 ? '' : '-sunset') + '.jpg'; }</script><noscript><img class="first" src="{{ base_path }}/images/stills/home.jpg" alt=""></noscript><div class="gl" aria-hidden="true"></div>
+<div class="beat"><h1>Thomas Istvan</h1><p>I build robots and the software that lets them sense, move and decide. Mechanical engineering master's student at Cornell, from Oʻahu.</p><p class="act"><a class="btn" href="#projects">See the projects</a><a class="ghost" href="{{ base_path }}/files/thomas_istvan_resume.pdf">Resume</a><a class="ghost" href="mailto:{{ site.author.email }}">Email me</a></p></div>
 <div class="beat"><h2>On the water</h2><p>I led systems engineering on a 400 lb vessel that rights itself after a capsize and navigates on its own.</p><p class="act"><a href="{{ base_path }}/portfolio/portfolio-1/">Drive the vessel</a></p></div>
 <div class="beat"><h2>In the air</h2><p>Four drones share one GPS. With half a second of radio delay, my filter kept the average error of the other three to about 3.5 cm in simulation.</p><p class="act"><a href="{{ base_path }}/portfolio/portfolio-8/">Delay their messages</a></p></div>
 <div class="beat"><h2>On the picnic table</h2><p>At ASML I built a simulation framework that lets a UR5e run, train and test policies that follow written instructions.</p><p class="act"><a href="{{ base_path }}/portfolio/portfolio-15/">Give it an instruction</a></p></div>
-<div class="beat"><h2>In the shallows</h2><p>I cast silicone fins that bend with air pressure, so this robot swims like a manta ray.</p><p class="act"><a href="{{ base_path }}/research/sail-lab/">Flap the fins</a></p></div>
+<div class="beat"><h2>On the wet sand</h2><p>Slip and Slide teaches a robot dog to slide on purpose, so slippery ground becomes a way to move.</p><p class="act"><a href="{{ base_path }}/research/slip-and-slide/">Make it slide</a></p></div>
 <div class="beat"><h2>Along the sand</h2><p>I study how a legged robot's hardware and its controller can be designed together.</p><p class="act"><a href="{{ base_path }}/research/lamp-lighter-lab/">Make it run</a></p></div>
 <div class="beat"><h2>Up the hull</h2><p>I designed a 50 lb robot that climbs and inspects steel surfaces, held on by magnets.</p><p class="act"><a href="{{ base_path }}/research/rip-lab/">Try to make it fall</a></p></div>
 </div></section>
@@ -18,5 +20,5 @@ layout: studio
 <section class="sec band" data-tone="light"><h2>Experience</h2></section>
 <div class="scenes half" data-tone="dark">{% assign all = site.portfolio | concat: site.research | where: "section", "experience" | sort: "date" | reverse %}{% assign geo = all | where_exp: "p", "p.role contains 'GeoDesiC'" | sort: "date" %}{% assign es = all | where_exp: "p", "p.role contains 'ASML'" | concat: geo %}{% for p in es %}{% include scene.html post=p %}{% endfor %}</div>
 <section class="sec band" data-tone="light"><h2>Research</h2></section>
-<div class="scenes half" data-tone="dark">{% assign rs = site.research | where_exp: "p", "p.section != 'experience'" | sort: "date" | reverse %}{% for p in rs %}{% include scene.html post=p %}{% endfor %}</div>
+<div class="scenes half" data-tone="dark">{% assign rs = site.research | where_exp: "p", "p.section != 'experience'" | where_exp: "p", "p.demo != 'manta'" | sort: "date" | reverse %}{% for p in rs %}{% include scene.html post=p %}{% endfor %}</div>
 <script type="module" src="{{ base_path }}/assets/js/interactive/home.js?v={{ site.time | date: "%s" }}"></script>

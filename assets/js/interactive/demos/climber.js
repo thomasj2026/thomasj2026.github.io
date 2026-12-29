@@ -6,8 +6,8 @@ import { climber, part } from '../models.js';
 import { route } from './route.js';
 import { ship, section, spots, snags, fittings } from '../models/ship.js';
 import { look, rbox, tex } from '../looks.js';
-import { kit } from '../models/climber.js';
-const MU = .5, LB = 4.448, FLOOR = section.BOT - 1.75, HX = .5, TALL = 1, CLEAR = 1.15, SWATH = .5, Q = Math.PI / 2, rad = Math.PI / 180;
+import { kit, AXLE } from '../models/climber.js';
+const MU = .5, LB = 4.448, FLOOR = section.BOT - 1.75, HX = .5, TALL = 1, CLEAR = 1.15, SWATH = .5, SPEED = .3, FAST = 1.5, Q = Math.PI / 2, rad = Math.PI / 180;
 export const pull = d => 705 * Math.exp(-(d - .9) / 3.7);
 // Surface angle a: 0 deck, 90 deg side shell, 180 deg flat bottom. W cos a presses the robot on (or pulls it off), W sin a slides it.
 export function hold(a, gap, W) {
@@ -35,8 +35,8 @@ export default async function (root) {
   const under = new THREE.DirectionalLight('#c4d3d6', 1.7); under.position.set(-5, -5, -4); s.scene.add(under);
   // Soft kettlebells strapped to the drive end, like the ones in the test rig photo
   const bells = []; { const cloth = look.plastic('#191b1e', { roughness: .9 }), lime = look.plastic('#b7d433'); for (let i = 0; i < 4; i++) { const b = new THREE.Group(), k = kit(); k.add(cloth, new THREE.SphereGeometry(.1, 28, 20)); k.add(cloth, new THREE.TorusGeometry(.055, .016, 10, 24, Math.PI), [0, .085, 0]); k.add(cloth, new THREE.CylinderGeometry(.021, .021, .07, 16), [0, .14, 0], [0, 0, Q]); for (const o of [-1, 1]) k.add(lime, new THREE.TorusGeometry(.021, .007, 8, 18), [o * .037, .14, 0], [0, Q, 0]); k.into(b); b.position.set(.52, .52, (i - 1.5) * .215); b.rotation.y = Q; K.add(b); bells.push(b); } }
-  const mag = K.wheels.map(w => { const l = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(w.position.x + .02, .33, w.position.z + (Math.sign(w.position.z) || 1) * .19), .3, C.sun, .09, .07); K.add(l); return l; });
-  const pads = K.wheels.map(w => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, 1, 28).translate(0, -.5, 0), new THREE.MeshStandardMaterial({ color: C.foam, transparent: true, opacity: .3, roughness: .5 })); m.position.set(w.position.x, .002, w.position.z); K.add(m); return m; });
+  const mag = K.wheels.map(w => { const l = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(w.position.x + .02, .33, w.position.z + (Math.sign(w.position.z) || 1) * .19), .3, C.sun, .09, .07); w.parent.add(l); return l; });
+  const pads = K.wheels.map(w => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, 1, 28).translate(0, -.5, 0), new THREE.MeshStandardMaterial({ color: C.foam, transparent: true, opacity: .3, roughness: .5 })); m.position.set(w.position.x, .002, w.position.z); w.parent.add(m); return m; });
 
   // Scan trail: a small texture laid over the side of the hull. The beam writes into it and it fades to a faint tint.
   const NZ = 280, NS = 288, SA = 1, SB = 9.8, ZR = 3.7, px = new Uint8Array(NZ * NS * 4), seen = new Uint8Array(NZ * NS); for (let i = 0; i < NZ * NS; i++) { px[i * 4] = 95; px[i * 4 + 1] = 214; px[i * 4 + 2] = 180; }
@@ -88,45 +88,50 @@ export default async function (root) {
   };
 
   // The robot sits at girth position gs, driving fore and aft along z. On its way to another angle it turns and drives around the hull.
-  let ang = 90, gap = 2, load = 0, z = -CLEAR, dir = 1, lane = section.sOf(90), mode = 'lane', spotZ = CLEAR, state = 'on', gs = section.sOf(90), roll = Q, yaw = 0, turned = false, lift = .03, slip = 0, fade = 0, fade2 = 0; const vel = new THREE.Vector2(), pos = new THREE.Vector2(), W = () => (50 + load) * LB, now = () => hold(ang * rad, gap, W());
-  const reset = () => { if (state !== 'on') { gs = lane = section.sOf(ang); yaw = 0; mode = 'lane'; z = z < 0 ? -CLEAR : CLEAR; } if (state !== 'on') forget(); state = 'on'; slip = 0; }, change = () => { if (state !== 'on' && now().sf >= 1) reset(); };
+  let ang = 90, gap = 2, load = 0, z = -CLEAR, dir = 1, lane = section.sOf(90), mode = 'lane', spotZ = CLEAR, state = 'on', gs = section.sOf(90), roll = Q, yaw = 0, turned = false, lift = .03, slip = 0, fade = 0, fade2 = 0; let az = 0, as = 0, v = 0, om = 0, sp = [0, 0]; const axle = () => { az = z - AXLE * Math.cos(yaw); as = gs + AXLE * Math.sin(yaw); v = om = 0; }, vel = new THREE.Vector2(), pos = new THREE.Vector2(), W = () => (50 + load) * LB, now = () => hold(ang * rad, gap, W());
+  const reset = () => { if (state !== 'on') { gs = lane = section.sOf(ang); yaw = 0; mode = 'lane'; z = z < 0 ? -CLEAR : CLEAR; axle(); } if (state !== 'on') forget(); state = 'on'; slip = 0; }, change = () => { if (state !== 'on' && now().sf >= 1) reset(); };
   ui.choice('Main view', [['robot', 'Robot'], ['map', 'SLAM map']], 'robot', v => { big = v; s.render(); });
   ui.slider('Surface angle', { min: 0, max: 180, step: 5, value: ang, fmt: v => v + '°' + (v === 0 ? ' deck' : v === 90 ? ' side shell' : v === 180 ? ' flat bottom' : '') }, v => { ang = v; turned = true; if (state !== 'on') reset(); });
   const gc = ui.slider('Magnet to steel gap', { min: 1, max: 14, step: .1, value: gap, unit: ' mm' }, v => { gap = v; change(); }), lc = ui.slider('Extra load', { min: 0, max: 60, value: load, unit: ' lb' }, v => { load = v; change(); });
-  ui.buttons(['Put it back', () => { z = -CLEAR; dir = 1; gs = lane = section.sOf(ang); yaw = 0; mode = 'lane'; reset(); forget(); seen.fill(0); for (let i = 3; i < px.length; i += 4) px[i] = 0; trail.needsUpdate = true; marks.forEach(m => { m.t = 0; m.visible = false; }); if (now().sf < 1) { gc.set(2); if (now().sf < 1) lc.set(0); } }, 1]);
-  const rf = ui.read('Pull per wheel'), rs = ui.read('Weight'), rm = ui.read('Safety factor', 'sun'), rw = ui.read('What gives first'), rn = ui.read('Spots marked'), rk = ui.read('Obstacles'), ro = ui.read('Error, wheels only'), rl = ui.read('Error, SLAM', 'sun');
+  ui.buttons(['Put it back', () => { z = -CLEAR; dir = 1; gs = lane = section.sOf(ang); yaw = 0; mode = 'lane'; axle(); reset(); forget(); seen.fill(0); for (let i = 3; i < px.length; i += 4) px[i] = 0; trail.needsUpdate = true; marks.forEach(m => { m.t = 0; m.visible = false; }); if (now().sf < 1) { gc.set(2); if (now().sf < 1) lc.set(0); } }, 1]);
+  const rf = ui.read('Pull per wheel'), rs = ui.read('Weight'), rm = ui.read('Safety factor', 'sun'), rw = ui.read('What gives first'), rn = ui.read('Spots marked'), rk = ui.read('Obstacles'), ro = ui.read('Error, wheels only'), rl = ui.read('Error, SLAM', 'sun'), rd = ui.read('Left and right wheel'), ra = ui.read('Caster angle');
 
   // Free fall happens in world axes, so "down" is the same on the side and the bottom.
   const low = [[-HX, 0], [HX, 0], [-HX, TALL], [HX, TALL]], corner = r => { let y = 9, cx = 0; for (const [a, b] of low) { const v = a * Math.sin(r) + b * Math.cos(r); if (v < y) { y = v; cx = a * Math.cos(r) - b * Math.sin(r); } } return [cx, y]; };
   const paint = (zl, sm, c, n) => { for (let q = -SWATH; q <= SWATH; q += .014) { const i = Math.round((zl + q * n + ZR) / (2 * ZR) * (NZ - 1)), j = Math.round((sm + q * c - SA) / (SB - SA) * (NS - 1)); if (i < 0 || i >= NZ || j < 0 || j >= NS) continue; const k = j * NZ + i; seen[k] = 1; px[k * 4 + 3] = Math.abs(q) > SWATH - .03 ? 190 : 120; } trail.needsUpdate = true; for (let i = 0; i < marks.length; i++) { const [q, y] = spots[i], dz = y - zl, ds = q - sm; if (!marks[i].t && Math.abs(dz * c - ds * n) < .06 && Math.abs(ds * c + dz * n) < SWATH) { marks[i].t = .001; marks[i].visible = true; } } };
   // How far each way the robot drives. The deck run is shorter because of the wheelhouse and the bollards.
   const reach = () => ang < 45 ? 1.6 : 2.9, found = () => snags.filter(([d, y]) => { for (let i = -2; i <= 2; i++) for (let j = -4; j <= 4; j++) { const a = Math.floor((y + 3.6) / .1) + i, b = Math.round(d / .05) + j; if (nav.hits[a * (Math.ceil(section.LEN / .05) + 1) + b] >= 3) return true; } return false; }).length;
+  // The point that follows the route: the middle of the robot when the caster leads, and a point ahead of the axle when the driven wheels lead. A point behind the axle could not be steered stably.
+  const nose = () => { const q = dir > 0 ? AXLE : -.25; return { q, pz: az + q * Math.cos(yaw), ps: as - q * Math.sin(yaw) }; };
   let known = 0; const steer = () => { // new route after every scan
     known = found(); if (state !== 'on' || mode === 'round') { dots.show(0); plan.show(0); return; }
-    const end = mode === 'clear' ? spotZ : dir * reach(); nav.plan(z, gs, Math.abs(end - z) < .15 ? z + dir * .15 : end, lane); let n = 0; for (const [a, b] of nav.path) if (n < 80) { on3(clamp(b, 0, section.LEN), a, .035, v1); dots.put(n, v1.toArray()); on3(clamp(b, 0, section.LEN), a, .3, v1); plan.put(n++, v1.toArray()); } dots.show(n); plan.show(n);
-    if (nav.blocked && mode === 'lane' && fade2 <= 0) { dir = -dir; nav.path = []; fade2 = 2; }
+    const end = mode === 'clear' ? spotZ + AXLE : dir * reach(); const { q, pz, ps } = nose(), last = mode === 'clear' ? end + q - AXLE : end + (q < 0 ? q - AXLE : 0); nav.plan(pz, ps, (last - pz) * dir < .15 ? pz + dir * .15 : last, lane); let n = 0; for (const [a, b] of nav.path) if (n < 80) { on3(clamp(b, 0, section.LEN), a, .035, v1); dots.put(n, v1.toArray()); on3(clamp(b, 0, section.LEN), a, .3, v1); plan.put(n++, v1.toArray()); } dots.show(n); plan.show(n);
+    if (mode === 'lane' && (nav.blocked && fade2 <= 0 || nav.near(z, gs, yaw, dir, .64, .52))) { dir = -dir; nav.path = []; fade2 = 2; }
   };
   const v0 = new THREE.Vector3(), v1 = new THREE.Vector3();
   const sit = () => { // place the robot on the hull: drop and pitch it so every wheel touches a curved plate
-    const q = section.at(gs), r = K.radius, c = Math.cos(yaw), n = Math.sin(yaw), drop = u => q.k * u * u / 2, cas = drop(.36 * n), drv = (drop(.36 * n + .305 * c) + drop(.36 * n - .305 * c)) / 2; roll = q.a; body.rotation.y = -yaw; body.position.y = -(cas + drv) / 2; K.rotation.set(0, Q, 0); K.rotateZ((cas - drv) / .72); pos.set(q.x - Math.sin(q.a) * lift, q.y + Math.cos(q.a) * lift);
+    const q = section.at(gs), r = K.radius, c = Math.cos(yaw), n = Math.sin(yaw), drop = u => q.k * u * u / 2, ca = K.cast, cas = drop((.255 + .105 * Math.cos(ca)) * n + .105 * Math.sin(ca) * c), drv = (drop(.36 * n + .305 * c) + drop(.36 * n - .305 * c)) / 2; roll = q.a; body.rotation.y = yaw; body.position.y = -(cas + drv) / 2; K.rotation.set(0, Q, 0); K.rotateZ((cas - drv) / .72); pos.set(q.x - Math.sin(q.a) * lift, q.y + Math.cos(q.a) * lift);
   };
   const step = dt => {
     const h = now(); fade2 -= dt;
     if (state === 'on') {
-      const goal = section.sOf(ang), e = goal - gs, v = .3; let go = 0;
-      if (mode === 'lane') { if (Math.abs(e) > 1.3) { mode = 'clear'; spotZ = z < 0 ? -CLEAR : CLEAR; nav.path = []; dir = Math.sign(spotZ - z) || 1; } else lane = goal; }
+      const goal = section.sOf(ang), e = goal - gs; let tv = 0, tw = 0; // wanted speed and turning rate
+      if (mode === 'lane') { if (Math.abs(e) > 1.3) { mode = 'clear'; spotZ = z < 0 ? -CLEAR : CLEAR; nav.path = []; dir = Math.sign(spotZ - .1 - az) || 1; } else lane = goal; }
       if (mode === 'clear' && Math.abs(e) < 1) mode = 'lane';
-      if (mode === 'clear' && Math.abs(z - spotZ) < .05) mode = 'round'; // between two columns of obstacles there is room to turn and drive around the hull
+      if (mode === 'clear' && Math.abs(az - spotZ + .1) < .04) mode = 'round'; // between two columns of obstacles there is room to turn and drive around the hull
       if (mode === 'round') {
-        const near = Math.abs(e) < .015, want = near ? 0 : -Math.sign(e) * Q; yaw += clamp(want - yaw, -2.6 * dt, 2.6 * dt); if (!near && Math.abs(want - yaw) < .12) { const d = Math.min(Math.abs(e), clamp(Math.abs(e) * 3, .25, 1.6) * dt); gs += Math.sign(e) * d; go = d; } if (near && Math.abs(yaw) < .03) { mode = 'lane'; lane = goal; nav.path = []; }
-      } else { // steer toward a point a little ahead on the planned route
-        if (mode === 'clear') dir = Math.sign(spotZ - z) || 1; else if (z * dir > reach()) { dir = -dir; nav.path = []; }
-        const to = nav.aim(z + dir * .32, dir); if (to != null) { yaw += clamp(-Math.atan((to - gs) / (dir * .32)) - yaw, -1.3 * dt, 1.3 * dt); go = dir * v * dt; z += go * Math.cos(yaw); gs -= go * Math.sin(yaw); }
+        const f = goal - as, near = Math.abs(f) < .02, want = near ? 0 : -Math.sign(f) * Q, miss = want - yaw; tw = clamp(3.5 * miss, -1.3, 1.3); if (!near && Math.abs(miss) < .1) tv = clamp(Math.abs(f) * 1.6, .06, .75); // turn on the spot, drive round the hull, turn back
+        if (near && Math.abs(yaw) < .03 && Math.abs(om) < .2) { mode = 'lane'; lane = goal; nav.path = []; }
+      } else { // the wheel speeds that move a point at the leading end along the route
+        if (mode === 'clear') dir = Math.sign(spotZ - .1 - az) || 1; else if (z * dir > reach()) { dir = -dir; nav.path = []; }
+        const { q, pz, ps } = nose(), to = nav.aim(pz + dir * .2, dir); if (to != null) { const l = Math.hypot(.2, to - ps), dz = dir * .2 / l, ds = (to - ps) / l; let V = SPEED; if (mode === 'clear') V *= clamp(Math.abs(spotZ - .1 - az) * 4, .25, 1);
+          tv = V * (dz * Math.cos(yaw) - ds * Math.sin(yaw)); tw = clamp(V * (-dz * Math.sin(yaw) - ds * Math.cos(yaw)) / q, -1.1, 1.1); }
       }
-      K.wheels.forEach(w => { w.rotation.z += go / K.radius; }); const moving = mode !== 'lane';
+      v += clamp(tv - v, -.7 * dt, .7 * dt); om += clamp(tw - om, -4 * dt, 4 * dt); if (mode === 'round' && Math.abs(tw) > .3) v *= Math.exp(-8 * dt);
+      { const m = yaw + om * dt / 2; az += v * dt * Math.cos(m); as -= v * dt * Math.sin(m); yaw += om * dt; z = az + AXLE * Math.cos(yaw); gs = as - AXLE * Math.sin(yaw); } sp = K.drive(dt, v, om); const moving = mode !== 'lane';
       if (h.sf < 1 && !moving) { state = h.mode === 'pull' ? 'air' : 'slip'; vel.set(0, 0); slip = 0; }
     } else if (state === 'slip') { // sliding down the plating until the bilge turns away
-      slip += Math.max(.25, (h.slide - .8 * MU * Math.max(h.N, 0)) / W()) * 5 * dt; gs += slip * dt; if (gs > section.s3 + .02) { state = 'air'; vel.set(0, -slip); }
+      slip += Math.max(.25, (h.slide - .8 * MU * Math.max(h.N, 0)) / W()) * 5 * dt; gs += slip * dt; axle(); if (gs > section.s3 + .02) { state = 'air'; vel.set(0, -slip); }
     }
     if (state === 'on' || state === 'slip') { lift = lerp(lift, .012 + gap * .009, Math.min(1, dt * 10)); sit(); }
     else {
@@ -148,7 +153,7 @@ export default async function (root) {
     bells.forEach((b, i) => { const q = clamp(load / 15 - i, 0, 1); b.visible = q > 0; b.scale.setScalar(.6 + .4 * q); });
     const p = pull(gap), bad = h.sf < 1; mag.forEach((m, i) => { m.visible = pads[i].visible = state === 'on'; pads[i].scale.y = lift; m.setLength(.1 + .32 * p / 700, .08, .07); });
     dot.setAttribute('cx', PX(gap)); dot.setAttribute('cy', PY(p)); dot.setAttribute('fill', bad ? C.coral : C.sun); const ny = PY(h.need); needL.setAttribute('y1', ny); needL.setAttribute('y2', ny); needT.setAttribute('y', h.need > 0 ? ny - 6 : 56); needT.setAttribute('fill', h.need > 0 ? '#ff917a' : C.mint); needT.textContent = h.need > 0 ? `needs ${h.need.toFixed(0)} N` : 'holds without magnets';
-    rf(p.toFixed(0) + ' N'); rs(W().toFixed(0) + ' N'); rm(bad ? h.sf.toFixed(2) + '×, it fell' : h.sf > 20 ? 'over 20' : h.sf.toFixed(1) + '×', h.sf < 1.5); rw(h.sf === Infinity ? 'Nothing' : h.mode === 'pull' ? 'Magnets' : 'Friction'); rn(marks.filter(m => m.t).length + ' of ' + marks.length); rk(known + ' of ' + snags.length); const lost = state !== 'on'; ro(lost ? 'lost' : begun ? errO.toFixed(0) + ' cm' : '–'); rl(lost ? 'lost' : begun ? errS.toFixed(1) + ' cm' : '–', lost);
+    rf(p.toFixed(0) + ' N'); rs(W().toFixed(0) + ' N'); rm(bad ? h.sf.toFixed(2) + '×, it fell' : h.sf > 20 ? 'over 20' : h.sf.toFixed(1) + '×', h.sf < 1.5); rw(h.sf === Infinity ? 'Nothing' : h.mode === 'pull' ? 'Magnets' : 'Friction'); rn(marks.filter(m => m.t).length + ' of ' + marks.length); rk(known + ' of ' + snags.length); const lost = state !== 'on'; ro(lost ? 'lost' : begun ? errO.toFixed(0) + ' cm' : '–'); rl(lost ? 'lost' : begun ? errS.toFixed(1) + ' cm' : '–', lost); const ms = q => (Math.abs(q) * CM / 100 / FAST < .005 ? '0.00' : (q * CM / 100 / FAST).toFixed(2)).replace('-', '−'); rd(lost ? '–' : `${ms(sp[0])}, ${ms(sp[1])} m/s`); ra(lost ? '–' : Math.round(K.cast / rad).toString().replace('-', '−') + '°');
   };
-  step(.001); if (still) for (let i = 0; i < 130; i++) step(.05); s.render(); loop(s.view, dt => { step(dt); s.render(); });
+  axle(); step(.001); if (still) for (let i = 0; i < 130; i++) step(.05); s.render(); loop(s.view, dt => { step(dt); s.render(); });
 }

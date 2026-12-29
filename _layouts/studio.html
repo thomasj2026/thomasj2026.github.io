@@ -17,7 +17,7 @@
 {% assign about_child = false %}{% if page.url contains '/teaching/' or page.url contains '/travel/' %}{% assign about_child = true %}{% endif %}<header class="bar" data-on="dark">
   <a class="me" href="{{ base_path }}/">Thomas Istvan</a>
   <button type="button" class="burger" aria-expanded="false" aria-controls="tabs" aria-label="Menu"><i></i><i></i></button>
-  <nav class="tabs" id="tabs" aria-label="Main">{% for link in site.data.navigation.main %}<a href="{{ base_path }}{{ link.url }}"{% unless link.url contains '.pdf' %}{% assign here = page.url %}{% if page.section == 'experience' %}{% assign here = '/experience/' %}{% elsif about_child %}{% assign here = '/about/' %}{% endif %}{% if here contains link.url %} aria-current="page"{% endif %}{% endunless %}>{{ link.title }}</a>{% endfor %}</nav>
+  <nav class="tabs" id="tabs" aria-label="Main">{% for link in site.data.navigation.main %}<a href="{{ base_path }}{{ link.url }}"{% unless link.url contains '.pdf' %}{% assign here = page.url %}{% if page.section == 'experience' %}{% assign here = '/experience/' %}{% elsif about_child %}{% assign here = '/about/' %}{% endif %}{% if here contains link.url %} aria-current="page"{% endif %}{% endunless %}>{{ link.title }}</a>{% endfor %}<a class="hail" href="mailto:{{ site.author.email }}">Email me</a></nav>
 </header>
 <main id="main">
 {{ content }}
@@ -26,7 +26,7 @@
   <h2>Contact</h2>
   <p class="mail"><a href="mailto:{{ site.author.email }}">{{ site.author.email }}</a></p>
   <ul><li><a href="https://github.com/{{ site.author.github }}">GitHub</a></li><li><a href="https://www.linkedin.com/in/{{ site.author.linkedin }}">LinkedIn</a></li><li><a href="{{ base_path }}{{ site.author.cv }}">Resume</a></li><li><a href="{{ base_path }}/about/">About</a></li><li><a href="{{ base_path }}/travel/">Travel</a></li></ul>
-  <p class="fine">The vessel hull and propellers are the project's own simulation mesh. The other robots are simplified illustrations, and the opening scene is an impression of Waimea Bay, Oʻahu, built with photos and scans from Poly Haven. All demos run live in your browser. Built with Jekyll and three.js.</p>
+  <p class="fine">The vessel hull and propellers are the project's own simulation mesh. The robot dog uses Unitree's Go2 meshes from MuJoCo Menagerie (<a href="{{ base_path }}/assets/models/go2-LICENSE.txt">BSD-3-Clause</a>). The other robots are simplified illustrations, and the opening scene is an impression of Waimea Bay, Oʻahu, built with photos and scans from Poly Haven. All demos run live in your browser. Built with Jekyll and three.js.</p>
 </footer>
 </body>
 </html>
