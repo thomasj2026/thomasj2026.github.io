@@ -1,0 +1,10 @@
+Photos and scans used in the opening scene. All are from Poly Haven (polyhaven.com) and are public domain (CC0).
+
+| File | Made from |
+|---|---|
+| sky.jpg | kloofendal_48d_partly_cloudy_puresky, cropped |
+| trees.webp | island_tree_01, island_tree_02 and tree_small_02, rendered to pictures; colour on top, cut-out below |
+| rock.bin, rock-far.bin | boulder_01, simplified |
+| rock.jpg, rock-n.jpg | coast_land_rocks_01 |
+| sand.jpg, sand-n.jpg | aerial_beach_01 |
+| grass.jpg | leafy_grass |

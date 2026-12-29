@@ -33,7 +33,7 @@ The text on the home page opening scene is in `_pages/home.html`.
 ## Add a project
 
 1. Copy a file in `_portfolio/`, for example `portfolio-8.md`, and give it a new number.
-2. Change the title, excerpt, role, dates, tech, date and gallery. Photos go in `images/portfolio/`. `teaser` is the photo that appears when you hover over the project.
+2. Change the title, excerpt, role, dates, tech, date and gallery. Photos go in `images/portfolio/`. `teaser` is the photo used when a project has no demo.
 3. Projects are sorted by `date`, newest first. Add `top: 1`, `top: 2` and so on to pin a project ahead of the rest. On the Projects and Research pages the heading comes from `role: "Role · Organization"`, and the line below it from the organization, an optional `school:` and `dates:`. No other file needs a change.
 
 A project without a `demo:` line shows its teaser photo instead of a demo. It is listed under Projects but not on the home page.
@@ -43,7 +43,7 @@ To add a demo:
 1. Write `assets/js/interactive/demos/<key>.js`. Copy a short existing one to start. It exports one function that receives the demo box.
 2. Add a `<key>:` entry to `_data/demos.yml`.
 3. Add `demo: <key>` to the project file.
-4. Save a picture of it as `images/stills/<key>.jpg`. It shows on the project's scene until the video loads, and when the demo cannot run. A short video in `images/clips/<key>.mp4` plays on the project's scene (1920x1080, with the subject right of the middle, and a 960x540 copy for phones in `images/clips/small/`), and hovering shows the teaser photo. The video is needed for a project to look right.
+4. Save a picture of it as `images/stills/<key>.jpg`. It shows on the project's scene until the video loads, and when the demo cannot run. A short video in `images/clips/<key>.mp4` plays on the project's scene (1920x1080, with the subject right of the middle, and a 960x540 copy for phones in `images/clips/small/`). The video is needed for a project to look right.
 
 
 ## Replace a 3D model
@@ -57,6 +57,8 @@ Each robot has its own file in `assets/js/interactive/models/`, such as `vessel.
 | Menu links | `_data/navigation.yml` |
 | Home page text | `_pages/home.html` |
 | Home page 3D scene and camera stops | `assets/js/interactive/home.js` |
+| Waimea Bay itself (photos and scans in `assets/models/bay/`) | `assets/js/interactive/models/bay.js` |
+| Obstacles on the ship's hull | `snags` in `assets/js/interactive/models/ship.js` |
 | Colors, type and layout | `assets/css/interactive.css` |
 | Page frame and footer | `_layouts/studio.html` |
 | Project page | `_layouts/project.html` |
