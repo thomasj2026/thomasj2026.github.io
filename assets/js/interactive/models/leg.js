@@ -54,12 +54,12 @@ export function hopper() {
   let long = -1; const parts = legs.map(l => l.children); // thigh, shank, upper, rod, coil
   const out = { g, body, HZ, SOLE, set stiff(k) { wire = .0042 + .0052 * (k - 8) / 32; },
     size(b, l, h = b) { body.scale.set(b, h, 1); tail.scale.set(1 / b, 1 / h, 1); tail.visible = l > 0; long = l; if (l > 0) { tube.scale.x = max(.02, l - .185); tip.position.x = l; } },
-    // Hips and foot contact in metres. o.pitch: nose up. o.tilt: legs out to the side. o.up, o.side: the tail's two joints.
-    pose(hx, hy, fx, fy, { pitch = 0, tilt = 0, up = .3, side = 0 } = {}) {
+    // Hips and foot contact in metres. o.pitch: nose up. o.tilt: legs out to the side, o.tilts: left and right if they differ. o.up, o.side: the tail's two joints.
+    pose(hx, hy, fx, fy, { pitch = 0, tilt = 0, tilts, up = .3, side = 0 } = {}) {
       const ex = fx - hx, ey = (fy + SOLE - hy) / cos(tilt), L = min(A + B - .002, max(.06, hypot(ex, ey))), d = atan2(ey, ex), al = Math.acos(min(1, max(-1, (A * A + L * L - B * B) / (2 * A * L)))), ta = d - al, kx = A * cos(ta), ky = A * sin(ta), sa = atan2(L * sin(d) - ky, L * cos(d) - kx);
       body.position.set(hx, hy, 0); body.rotation.z = pitch; hips.position.set(hx, hy, 0); hips.rotation.z = pitch; tail.rotation.z = PI - up; swing.rotation.y = -side;
       const sx = S0 * cos(ta) - .056 * sin(ta), sy = S0 * sin(ta) + .056 * cos(ta), px = kx + P0 * cos(sa) - .046 * sin(sa), py = ky + P0 * sin(sa) + .046 * cos(sa), len = hypot(px - sx, py - sy), a = atan2(py - sy, px - sx);
-      parts.forEach(([t, s, u, r, c], i) => { const l = legs[i]; l.position.set(hx, hy, l.position.z); l.rotation.x = (i ? -1 : 1) * tilt; t.rotation.z = ta; s.position.set(kx, ky, 0); s.rotation.z = sa; u.position.set(sx, sy, 0); u.rotation.z = a; r.position.set(px, py, 0); r.rotation.z = a + PI; c.position.set(sx + .039 * cos(a), sy + .039 * sin(a), 0); c.rotation.z = a; });
+      parts.forEach(([t, s, u, r, c], i) => { const l = legs[i]; l.position.set(hx, hy, l.position.z); l.rotation.x = (i ? -1 : 1) * (tilts ? tilts[i] : tilt); t.rotation.z = ta; s.position.set(kx, ky, 0); s.rotation.z = sa; u.position.set(sx, sy, 0); u.rotation.z = a; r.position.set(px, py, 0); r.rotation.z = a + PI; c.position.set(sx + .039 * cos(a), sy + .039 * sin(a), 0); c.rotation.z = a; });
       wind(max(.05, len - .075)); return hy + ky * cos(tilt); }, // knee height
     footZ: tilt => HZ + sin(tilt) * .8 };
   out.size(1, TL - SX); out.pose(0, 1, 0, 0); return out;

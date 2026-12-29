@@ -22,10 +22,18 @@ I use hardware, control and reinforcement learning to study how animals move wit
 
 The demo compares a starting design with one found by optimizing the body, tail, leg stiffness, motors and controller gains together. Both have 30 cm legs. I gave both the same 48 tests of 30 seconds each, with a speed command that kept changing between 0 and 3 m/s:
 
-- **Starting design:** fell in all 48.
+- **Starting design:** fell in 47.
 - **Optimized design:** fell in none, and stayed within 0.05 m/s of the command on average. It holds 3 m/s, about 10 leg lengths per second.
 
-The biggest changes were legs about six times stiffer and knee motors moved up to the hip, which makes the legs lighter to swing. The tail matters too: without it, the optimized robot fell in 4 of 24 tests.
+The biggest changes were legs about six times stiffer and knee motors moved up to the hip, which makes the legs lighter to swing. The tail matters too: without it, the optimized robot fell in 7 of the 48.
+
+## Steering with the tail
+
+In the air there is nothing to push against, so when the tail sweeps one way the body turns the other way. The feet then hold the body in place while the tail starts swinging back, and the robot turns again on a later hop. Kangaroo rats use their tails in a similar way when they leap from predators.
+
+- **Turning:** the robot turned to random headings at up to 1.5 m/s and usually ended within 1° of the target.
+- **Recovering:** after a sideways knock, the tail brings it back on course in about a second. With the tail held still, it stays 4 to 11° off.
+- **A different body:** the search for steering doubled the tail length, from 26 cm to about 51 cm. The best tail depends on the job.
 
 ## Why the body, tail and controller go together
 
@@ -42,7 +50,7 @@ Designing the body first and the controller afterwards would rule out many desig
 
 - **Legs:** both legs push off together, like a kangaroo's. The controller makes each leg act as a spring, and places the feet to hold the speed.
 - **Tail, up and down:** this joint counters the swing of the legs and keeps the body level.
-- **Tail, side to side:** this joint would turn the body in the air, as kangaroo rats do when they leap away from predators.
+- **Tail, side to side:** this joint steers. It stays still in the speed demo, where the robot can't turn.
 - **Simulation:** I wrote the model and controller in Python with MuJoCo. The demo runs the same model in your browser.
 
 ## Slip and Slide

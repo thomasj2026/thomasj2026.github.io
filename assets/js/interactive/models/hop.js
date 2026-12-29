@@ -127,7 +127,7 @@ export function shell(P) {
 }
 
 // ---------- MuJoCo model ----------
-export function mjcf(R, { free = false } = {}) {
+export function mjcf(R, { free = false, turn = false } = {}) { // turn: free to move sideways and to turn, but held upright
   const { P, g, m, hip, knee, tail, hx, has, tube, tubeT, gap, tx, ab, low, yab } = R, Bl = P.body_l / 2, Bw = P.body_w / 2, Bh = P.body_h / 2;
   const s = 0.045 * R.L + 0.004, z0 = R.stand + s, tr = R.dt * 10;
   // an actuator the way Draft draws them: a housing with a dark face set into each end. ax is the axis it turns about
@@ -219,7 +219,7 @@ export function mjcf(R, { free = false } = {}) {
   <light pos="0 -2 4" dir="0 0.4 -1" directional="true"/>
   <geom name="floor" type="plane" size="0 0 1" contype="0" conaffinity="1" friction="${f(P.friction)} 0.005 0.0001"/>
   <body name="body" pos="0 0 ${f(z0)}">
-   ${free ? '<freejoint name="root"/>' : '<joint name="x" type="slide" axis="1 0 0"/><joint name="z" type="slide" axis="0 0 1"/><joint name="pitch" type="hinge" axis="0 1 0"/>'}
+   ${free ? '<freejoint name="root"/>' : `<joint name="x" type="slide" axis="1 0 0"/>${turn ? '<joint name="y" type="slide" axis="0 1 0"/>' : ''}<joint name="z" type="slide" axis="0 0 1"/>${turn ? '<joint name="yaw" type="hinge" axis="0 0 1"/>' : ''}<joint name="pitch" type="hinge" axis="0 1 0"/>`}
    <geom name="trunk" contype="1" type="box" size="${f(Bl)} ${f(Bw)} ${f(Bh)}" mass="${f(m.trunk + m.payload)}" rgba="0 0 0 0"/>
    <geom name="shell" type="mesh" mesh="shell" mass="0" rgba="${ACC}"/>
    ${side('l', y)}${side('r', -y)}${T}
@@ -285,7 +285,7 @@ export class Controller {
         // the floor pushes up beside the side joint, so that joint has to push the foot back down: force times how far out the foot is
         u.ab[i] = -F * Math.cos(s.ab[i]) * (R.off * Math.cos(s.ab[i]) + leg[i].r * Math.sin(s.ab[i]));
         const lim = 0.6 * P.friction * F * leg[i].r;
-        const H = clamp(-bodyT / 2, -lim, lim);
+        const H = clamp(-bodyT / 2 + (P.steer ? (i ? -1 : 1) * this.grip(s) : 0), -lim, lim);
         u.hip[i] = H; u.knee[i] = F * leg[i].dr + H * leg[i].dpsi;
       }
     } else {
@@ -301,7 +301,8 @@ export class Controller {
         u.knee[i] = this.kpK * (q[1] - s.knee[i]) - this.kdK * s.dknee[i];
       }
     }
-    for (const i of [0, 1]) u.ab[i] += Ia * (wa * wa * (P.splay + out2 - s.ab[i]) - 2 * wa * s.dab[i]);
+    const lean = P.steer ? clamp((this.Ts / 2 + STEER.side * R.T) * s.vy / g.r0, -.2, .2) : 0; // step towards the side it is drifting to
+    for (const i of [0, 1]) u.ab[i] += Ia * (wa * wa * (P.splay + out2 + (P.steer ? (i ? -1 : 1) * lean : 0) - s.ab[i]) - 2 * wa * s.dab[i]);
     if (R.has) {
       const home = P.tail === 'wheel' ? 0 : P.tail_up, c = P.tail === 'wheel' ? 0 : 1;
       const w = this.phase === 'flight' ? K.wf * this.wt : this.wt;
@@ -310,7 +311,8 @@ export class Controller {
       const grav = R.tl.arm * Math.cos(s.tail + s.pitch) * (this.phase === 'stance' ? this.Fz / R.m.total : 0);
       u.tail = hold + grav + (this.phase === 'flight' ? -P.tail_gain * (K.tf * bodyT + K.ff * (u.hip[0] + u.hip[1])) : 0);
     }
-    if (R.two) {                                 // side joint: follow a smooth swing, with the torque it needs fed forward
+    if (R.two && P.steer) u.side = this.steer(s, ev);
+    else if (R.two) {                            // side joint: follow a smooth swing, with the torque it needs fed forward
       const a = P.tail_swing * Math.min(1, this.t / (6 * R.T)), b = R.beat, w = 10 / R.T, ph = b * this.t;
       u.side = (R.tl.Iy + R.side.arm) * (w * w * (P.tail_side + a * Math.sin(ph) - s.side) + 2 * w * (a * b * Math.cos(ph) - s.dside) - a * b * b * Math.sin(ph));
     }
@@ -333,6 +335,29 @@ export class Controller {
     return { ctrl: this.queue[0], ev, r, want: u };
   }
 }
+// ---------- steering with the tail (added for the site) ----------
+// In the air nothing outside turns the robot, so when the tail sweeps one way the body turns the other way. The next hop brings the tail back:
+// the feet hold the body while the tail is set moving on the ground, and it then coasts back without turning the body.
+const STEER = {lim: 0.5421, step: 0.4255, side: 0.05785, grip: 9.05, damp: 1.185, track: 1.473, kick: 3.273, still: 0.5867}; // found by a random search over turns at 0.5 to 2.5 m/s
+Object.assign(Controller.prototype, {
+  grip(s) { // hip torque, left minus right, that holds the heading the robot landed with
+    const { R } = this, I = this.Iz ??= R.P.tail_swing * R.tl.Iy / Math.max(1e-6, R.turn), w = STEER.grip / R.T; if (this.landed === undefined) this.landed = s.yaw;
+    const M = -I * (w * w * (s.yaw - this.landed) + STEER.damp * w * s.dyaw) + (this.push3 || 0); return -M * R.g.r0 / (2 * (R.yab + R.off));
+  },
+  steer(s, ev) {
+    const { R } = this, P = R.P, rho = R.turn / P.tail_swing, I = R.tl.Iy + R.side.arm, Tf = 2 * Math.sqrt(2 * P.height / G), LIM = STEER.lim, w = STEER.track / R.T;
+    if (ev === 'down' || !this.go) { // plan the next flight
+      this.landed = s.yaw; const need = clamp(P.steer.heading - s.yaw, -STEER.step, STEER.step), d = -Math.sign(need), far = Math.min(LIM, Math.abs(need) / rho / 2), room = d * LIM - s.side;
+      if (Math.abs(need) < .02) this.go = { kind: 'back', to: 0 }; else if (d * room > .35 || d * room > Math.abs(need) / rho * .6) this.go = { kind: 'turn', to: s.side + d * Math.min(Math.abs(room), Math.abs(need) / rho) }; else this.go = { kind: 'back', to: -d * far };
+      if (!P.steer.on) this.go = { kind: 'back', to: 0 };
+    }
+    const o = this.go; if (ev === 'up') { this.off = [this.t, s.side, s.dside]; }
+    if (this.phase === 'stance' || !this.off) { const v = o.kind === 'turn' ? 0 : (o.to - s.side) / Tf; const t = I * w * STEER.kick * (v - s.dside); this.push3 = t; return t; }
+    const a = clamp((this.t - this.off[0]) / (.9 * Tf), 0, 1), L = .9 * Tf;
+    if (o.kind === 'turn') { const D = o.to - this.off[1], q = this.off[1] + D * a * a * (3 - 2 * a), v = a < 1 ? D * 6 * a * (1 - a) / L : 0, c = a < 1 ? D * (6 - 12 * a) / L / L : 0; return I * (c + w * w * (q - s.side) + 1.6 * w * (v - s.dside)); }
+    return I * (2 * w * s.dyaw / Math.max(.05, rho) * .5 * STEER.still); // coast: only cancel any turning of the body
+  },
+});
 export function limit(t, w, m) {               // straight torque-speed line, like Draft's motor model
   const hi = clamp(m.peak * (1 - w / m.w0), 0, m.peak), lo = -clamp(m.peak * (1 + w / m.w0), 0, m.peak);
   return clamp(t, lo, hi);
@@ -343,7 +368,7 @@ export class Sim {
   constructor(mj, R, opt) {
     this.mj = mj; this.R = R; this.xml = mjcf(R, opt); this.model = mj.MjModel.from_xml_string(this.xml); this.data = new mj.MjData(this.model);
     const J = n => { const id = mj.mj_name2id(this.model, 3, n); return id < 0 ? null : [this.model.jnt_qposadr[id], this.model.jnt_dofadr[id]]; };
-    this.j = {}; for (const n of ['x', 'z', 'pitch', 'hip_l', 'hip_r', 'knee_l', 'knee_r', 'ab_l', 'ab_r', 'ankle_l', 'ankle_r', 'winder_l', 'winder_r', 'tail', 'tail_side', 'tail_flex']) this.j[n] = J(n);
+    this.j = {}; for (const n of ['x', 'y', 'yaw', 'z', 'pitch', 'hip_l', 'hip_r', 'knee_l', 'knee_r', 'ab_l', 'ab_r', 'ankle_l', 'ankle_r', 'winder_l', 'winder_r', 'tail', 'tail_side', 'tail_flex']) this.j[n] = J(n);
     this.toes = ['l', 'r'].map(n => mj.mj_name2id(this.model, 5, 'toe_' + n));
     this.every = Math.max(1, Math.round(0.001 / R.dt)); this.n = 0; R.toe = 0;
     this.reset();
@@ -360,7 +385,7 @@ export class Sim {
   pad() { return 0.045 * this.R.L + 0.004; }
   state() {
     const q = this.data.qpos, v = this.data.qvel, j = this.j, Q = n => j[n] ? q[j[n][0]] : 0, V = n => j[n] ? v[j[n][1]] : 0;
-    return { x: Q('x'), z: Q('z') + this.R.g.r0, pitch: Q('pitch'), vx: V('x'), vz: V('z'), wp: V('pitch'), hip: [Q('hip_l'), Q('hip_r')], knee: [Q('knee_l'), Q('knee_r')],
+    const w = Q('yaw'), c = Math.cos(w), n = Math.sin(w); return { y: Q('y'), yaw: w, dyaw: V('yaw'), vy: c * V('y') - n * V('x'), x: Q('x'), z: Q('z') + this.R.g.r0, pitch: Q('pitch'), vx: c * V('x') + n * V('y'), vz: V('z'), wp: V('pitch'), hip: [Q('hip_l'), Q('hip_r')], knee: [Q('knee_l'), Q('knee_r')],
       dhip: [V('hip_l'), V('hip_r')], dknee: [V('knee_l'), V('knee_r')], wind: [Q('winder_l'), Q('winder_r')], dwind: [V('winder_l'), V('winder_r')], tail: Q('tail'), dtail: V('tail'), side: Q('tail_side'), dside: V('tail_side'), ab: [Q('ab_l'), Q('ab_r')], dab: [V('ab_l'), V('ab_r')], contact: this.down() };
   }
   step() {
