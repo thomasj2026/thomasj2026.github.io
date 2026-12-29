@@ -1,9 +1,10 @@
 ---
 title: "Distributed Invariant EKF for Drone Swarm State Estimation"
 excerpt: "A distributed invariant EKF on SE₂(3) for four-quadrotor cooperative localization with one GPS, under communication delay and packet loss."
+section: experience
 demo: swarm
 collection: portfolio
-role: "MAE 6870 Course Project · Cornell University"
+role: "GNC Engineer · GeoDesiC Lab, and MAE 6870 course project"
 dates: "Aug 2026 – Dec 2026"
 tech: ["Lie groups", "Invariant EKF", "PyBullet", "Python"]
 date: 2026-12-03
