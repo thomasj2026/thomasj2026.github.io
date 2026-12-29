@@ -72,7 +72,7 @@ export async function vessel() { // hull, mast and propellers from the project's
     // Same placement as the URDF hull mesh: yawed 90 deg and moved to (0.446, 0, 0.0127); then ROS (x, y, z) -> three (x, z, -y).
     geometry.rotateZ(Q).translate(.446, 0, .0127).rotateX(-Q); if (finish[i] === paint) { refine(geometry); fair(geometry); }
     if (!geometry.attributes.uv) geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 2), 2));
-    const m = part(geometry, finish[i]);
+    const m = part(geometry, finish[i]); m.userData.cad = i;
     if (name.startsWith('prop')) { hub(geometry, c); geometry.translate(-c.x, -c.y, -c.z); m.position.copy(c); g.props.push(m); }
     g.add(m);
   });

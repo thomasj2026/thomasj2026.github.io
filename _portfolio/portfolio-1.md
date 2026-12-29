@@ -3,6 +3,7 @@ title: "Autonomous Surface Vessel — Team Kanaloa"
 excerpt: "A 400-lb self-righting unmanned surface vessel built for littoral zone surveying."
 top: 1
 demo: vessel
+also: cutaway # a second demo lower on the page
 collection: portfolio
 role: "Lead Systems Engineer · Team Kanaloa"
 school: "University of Hawaiʻi at Mānoa"
@@ -88,7 +89,7 @@ I led systems engineering on a 400 lb unmanned surface vessel for the RobotX com
 
 ## How it works
 
-**Self-righting:** the heavy parts sit low, so when the hull rolls over, its own weight pulls it back upright.
+**Self-righting:** the heavy parts sit low, so when the hull rolls over, its own weight pulls it back upright. The cutaway below shows how the batteries sit at the very bottom.
 
 **Steering:** two thrusters sit side by side at the stern, and running them at different speeds turns the vessel. A ROS 2 node turns velocity commands into port and starboard motor commands.
 

@@ -6,3 +6,4 @@ export { arm } from './models/arm.js';
 export { climber } from './models/climber.js';
 export { manta } from './models/manta.js';
 export { sea } from './models/sea.js';
+export { cutaway } from './models/cutaway.js';

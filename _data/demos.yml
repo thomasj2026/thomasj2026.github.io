@@ -8,6 +8,13 @@ vessel:
   note: "Hull and propellers from the project's CAD. Mass, inertia, drag and the 80 N thrust limit come from its simulation. The righting arm, roll damping, sensor noise and current are assumed. Time runs 5× faster than real life, except during a roll."
   alt: "The green vessel hull with the Kanaloa mark on its bow, rolling on the water near a red buoy"
   repo: ripc_ws
+cutaway:
+  name: "Inside the vessel"
+  line: "The hull layers, electronics and drive system, taken apart one piece at a time."
+  go: "Look inside the vessel"
+  hint: "Slide to cut through the hull, peel it back from paint to fiberglass to foam, or spread every layer apart. Click any part to see what it does. Drag to look around."
+  note: "The hull skin, seal, cooling plate, motors, propellers and mast come from the project's CAD. The fiberglass and foam are built to fit that skin, with the fiberglass drawn thicker than real. The box contents are modeled from the build photos below, with sizes and wiring simplified."
+  alt: "Cutaway of the green vessel showing its fiberglass and pink foam hull, with a clear computing box full of electronics above a battery box"
 swarm:
   name: "Drone swarm with one GPS"
   line: "Four drones find their positions together when only one has GPS and messages arrive late."
@@ -49,8 +56,8 @@ climber:
   name: "Magnetic climbing robot"
   line: "A 50 lb robot that climbs and inspects steel structures, held on by magnets in its wheels."
   go: "Try to make it fall"
-  hint: "The robot inspects a ship's hull, mapping it with LiDAR and steering around obstacles. Choose Wheel magnets for a close-up of what holds it on: magnets near the steel light up, and the loops show their pull. Then widen the gap or add weight until it falls."
-  note: "An illustration on a made-up ship, with the robot modeled from photos. Magnet pull follows a fit to the measured wheel data below. Friction of 0.5 and equal wheel loads are assumed, and the field loops are drawn for effect. The mapping and route planning run live on this page and are simplified, not the robot's own software."
+  hint: "The robot inspects a ship's hull, mapping it with LiDAR and steering around obstacles. Choose Wheel magnets for a close-up of the Halbach array that holds it on: each arrow turns a quarter turn from the last, which pushes the field out toward the steel. Then widen the gap or add weight until it falls."
+  note: "An illustration on a made-up ship, with the robot modeled from photos. Magnet pull follows a fit to the measured wheel data below. Friction of 0.5 and equal wheel loads are assumed, and the number of magnets and the field lines are illustrative. The mapping and route planning run live on this page and are simplified, not the robot's own software."
   alt: "Three-wheeled robot with black rings, red wiring and a spinning LiDAR steering around yellow fittings on the side of a ship in dry dock, beside the map it is building"
 hopper:
   name: "Legs that suit their controller"

@@ -57,7 +57,7 @@ I designed and built a 50 lb robot that climbs and inspects steel structures, fr
 
 ## How it holds on
 
-Magnets around the rim of each wheel pull it against the steel. On a wall, friction from that pull carries the weight. On a ceiling, the magnets carry it directly. The pull drops quickly as the gap to the steel grows, so magnet and wheel geometry decide how much the robot can carry.
+Magnets around the rim of each wheel pull it against the steel. They form a Halbach array: each magnet is turned a quarter turn from the last, which strengthens the field on the side facing the steel and weakens it on the side facing the robot. On a wall, friction from that pull carries the weight. On a ceiling, the magnets carry it directly. The pull drops quickly as the gap to the steel grows, so magnet and wheel geometry decide how much the robot can carry.
 
 ![Climbing robot held to a blue steel door by its magnets, with four soft kettlebells resting on its frame]({{ site.baseurl }}/images/portfolio/rip-test-rig.jpg)
 *Load test: holding on to a steel door with 22 lb of extra weight.*
