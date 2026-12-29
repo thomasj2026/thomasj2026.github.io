@@ -1,6 +1,7 @@
 ---
 title: "Active Perception, Localization, and Control for an Autonomous Car"
 excerpt: "Uncertainty-aware speed control that keeps a lead vehicle in reliable LiDAR range, evaluated over 100 CARLA runs in clear weather and fog."
+top: 2
 demo: follow
 collection: portfolio
 role: "MAE 5810 Course Project · Cornell University"

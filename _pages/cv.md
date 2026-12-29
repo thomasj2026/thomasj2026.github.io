@@ -13,7 +13,7 @@ redirect_from:
 
 Education
 ======
-* <span class="cv-entry"><span>M.Eng. in Mechanical Engineering (Robotics & Controls), GPA: 4.14, Cornell University</span><span class="cv-date">Aug 2026 – May 2027</span></span>
+* <span class="cv-entry"><span>M.Eng. in Mechanical Engineering (Robotics & Controls), GPA: 4.0, Cornell University</span><span class="cv-date">Aug 2026 – May 2027</span></span>
   * MEC Fellowship ($30,000) and Academic Tuition Scholarship ($6,000)
 * <span class="cv-entry"><span>B.S. in Mechanical Engineering, **Summa Cum Laude**, GPA: 3.98, University of Hawai'i at Mānoa</span><span class="cv-date">Aug 2023 – May 2026</span></span>
   * Manoa Academic Scholarship ($12,000) and ASUH Research Scholarship ($1,000)

@@ -32,7 +32,7 @@ Before Cornell, I graduated **Summa Cum Laude** from the University of Hawai'i a
 <div class="body" markdown="1">
 
 * **M.Eng. in Mechanical Engineering** (Robotics & Controls concentration), Cornell University, Aug 2026 – May 2027
-  * GPA: 4.14/4.0
+  * GPA: 4.0
   * Masters of Engineering Committee (MEC) Fellowship
 * **B.S. in Mechanical Engineering, Summa Cum Laude**, University of Hawai'i at Mānoa, Aug 2023 – May 2026
   * GPA: 3.98/4.0

@@ -17,7 +17,7 @@ There is also an [XML version]({{ b }}/sitemap.xml) for robots.
 * [Resume (PDF)]({{ b }}{{ site.author.cv }})
 
 ## Projects
-{% assign ps = site.portfolio | where_exp: "p", "p.section != 'experience'" | sort: "date" | reverse %}
+{% assign rest = site.portfolio | where_exp: "p", "p.section != 'experience'" | where_exp: "p", "p.top == nil" | sort: "date" | reverse %}{% assign ps = site.portfolio | where_exp: "p", "p.top" | sort: "top" | concat: rest %}
 {% for p in ps %}* [{{ site.data.demos[p.demo].name | default: p.title }}]({{ b }}{{ p.url }})
 {% endfor %}
 

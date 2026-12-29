@@ -1,6 +1,7 @@
 ---
 title: "Autonomous Surface Vessel — Team Kanaloa"
 excerpt: "A 400-lb self-righting unmanned surface vessel built for littoral zone surveying."
+top: 1
 demo: vessel
 collection: portfolio
 role: "Lead Systems Engineer · Team Kanaloa"
