@@ -1,6 +1,7 @@
 ---
 title: "Reticle-Handling Robot Arm — ASML"
 excerpt: "Restoring an ASML-donated Sankyo SR7150 reticle-handling robot for student use: controller power, legacy-software communication, ROS 2 control, and a safety light curtain."
+section: experience
 demo: curtain
 collection: portfolio
 role: "Mechatronics Engineer Intern · ASML"

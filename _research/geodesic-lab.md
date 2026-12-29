@@ -1,9 +1,10 @@
 ---
 title: "Quadrotor State Estimation and Control — GeoDesiC Lab"
 excerpt: "State estimation and control for quadrotors, supervised by Jake Welde."
+section: experience
 demo: attitude
 collection: research
-role: "Research Assistant · GeoDesiC Lab"
+role: "GNC Engineer · GeoDesiC Lab"
 dates: "Sep 2026 – Present"
 tech: ["State estimation", "Control", "Quadrotors"]
 date: 2026-08-31

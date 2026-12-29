@@ -4,6 +4,6 @@ title: "Projects"
 permalink: /portfolio/
 description: "Robotics projects by Thomas Istvan, each with a demo you can try in the browser."
 ---
-{% assign ps = site.portfolio | sort: "date" | reverse %}<section class="sec top" data-tone="dark"><h1>Projects</h1>
+{% assign ps = site.portfolio | where_exp: "p", "p.section != 'experience'" | sort: "date" | reverse %}<section class="sec top" data-tone="dark"><h1>Projects</h1>
 <p class="lead" style="margin-bottom:40px">Each one has a demo that runs in your browser.</p>
 <div class="tiles mix">{% for p in ps %}{% include tile.html post=p %}{% endfor %}</div></section>

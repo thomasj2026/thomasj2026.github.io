@@ -17,7 +17,7 @@
 {% assign about_child = false %}{% if page.url contains '/teaching/' or page.url contains '/travel/' %}{% assign about_child = true %}{% endif %}<header class="bar" data-on="dark">
   <a class="me" href="{{ base_path }}/">Thomas Istvan</a>
   <button type="button" class="burger" aria-expanded="false" aria-controls="tabs" aria-label="Menu"><i></i><i></i></button>
-  <nav class="tabs" id="tabs" aria-label="Main">{% for link in site.data.navigation.main %}<a href="{{ base_path }}{{ link.url }}"{% unless link.url contains '.pdf' %}{% if page.url contains link.url or about_child and link.url == '/about/' %} aria-current="page"{% endif %}{% endunless %}>{{ link.title }}</a>{% endfor %}</nav>
+  <nav class="tabs" id="tabs" aria-label="Main">{% for link in site.data.navigation.main %}<a href="{{ base_path }}{{ link.url }}"{% unless link.url contains '.pdf' %}{% assign here = page.url %}{% if page.section == 'experience' %}{% assign here = '/experience/' %}{% elsif about_child %}{% assign here = '/about/' %}{% endif %}{% if here contains link.url %} aria-current="page"{% endif %}{% endunless %}>{{ link.title }}</a>{% endfor %}</nav>
 </header>
 <main id="main">
 {{ content }}

@@ -21,7 +21,7 @@ async function start() {
   const water = sea(150, innerWidth < 700 ? 110 : 170, '#0f4a60'); water.amp = 1.5; scene.add(water);
   // Island ridge silhouettes
   for (const [z, h, c, o] of [[-90, 13, '#7a4a4c', 0], [-72, 8, '#4a3946', 5]]) { const p = [new THREE.Vector2(-120, -2)]; for (let i = 0; i <= 60; i++) { const x = -120 + i * 4, q = i / 60; p.push(new THREE.Vector2(x, Math.max(-2, Math.min(1, q * 5 - 1.2) * h * (.25 + .75 * Math.exp(-(((q - .62 - o * .05) / .2) ** 2))) * (1 + .13 * Math.sin(i * 1.7 + o) + .09 * Math.sin(i * .6))))); } p.push(new THREE.Vector2(120, -2)); const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(p)), new THREE.MeshBasicMaterial({ color: c, fog: false })); m.position.set(0, 0, z); scene.add(m); }
-  const boat = await vessel(); scene.add(boat); const drones = [0, 1, 2, 3].map(i => { const q = quad(i ? C.sun : C.mint); scene.add(q); return q; });
+  const boat = await vessel(); scene.add(boat); const drones = [0, 1, 2, 3].map(i => { const q = quad(i ? C.sun : C.mint, { frame: 'crazyflie' }); scene.add(q); return q; });
   const con = new THREE.MeshStandardMaterial({ color: '#8f9a9c', roughness: .95 });
   const pier = new THREE.Group(); pier.position.set(-7.6, 0, -4.8); pier.add(part(new THREE.BoxGeometry(6, .35, 5), con, [0, 1.1, 0])); for (const x of [-2.4, 2.4]) for (const z of [-2, 2]) pier.add(part(new THREE.CylinderGeometry(.2, .2, 2.6), con, [x, -.3, z])); scene.add(pier); const A = arm(); A.scale.setScalar(.72); A.position.set(-7.6, 1.275, -4.8); scene.add(A);
   const blk = part(new THREE.BoxGeometry(.2, .2, .2), new THREE.MeshStandardMaterial({ color: C.coral, roughness: .5 })); scene.add(blk);

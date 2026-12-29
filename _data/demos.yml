@@ -11,8 +11,8 @@ swarm:
   name: "Drone swarm with one GPS"
   line: "Four drones work out where they are from each other when only one has GPS and messages arrive late."
   hint: "Red drones show where each one believes it is. Turn up the radio delay, then switch from Ignore to Replay or Transport. All four strategies run on the same messages, so you can compare their errors below the view."
-  note: "This demo uses a simplified position and velocity filter with assumed sensor noise, so its errors are not the project's results. The simplified filter is linear, which makes Replay and Transport match exactly. The results below come from the full invariant filter on SE₂(3). The drones are modeled by eye from a photo of a carbon-fibre quadrotor with motion-capture markers, with propellers added, and fly in a made-up room. The project's own simulation used Crazyflies."
-  alt: "Four carbon-fibre quadrotors with grey tracking markers flying inside a safety net, with message pulses travelling between them"
+  note: "This demo uses a simplified position and velocity filter with assumed sensor noise, so its errors are not the project's results. The simplified filter is linear, which makes Replay and Transport match exactly. The results below come from the full invariant filter on SE₂(3). The drones are Crazyflies, as in the project's simulation, drawn much larger than real in a made-up flight room. The Crazyflie mesh is by whoenig and MuJoCo Menagerie contributors, under the MIT licence."
+  alt: "Four Crazyflie quadrotors flying inside a safety net, with message pulses travelling between them"
   repo: InEKF-for-Drone-Swarms
 follow:
   name: "A car that drives to see better"

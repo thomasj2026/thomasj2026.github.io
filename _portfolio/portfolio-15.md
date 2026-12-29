@@ -1,6 +1,7 @@
 ---
 title: "Vision-Language-Action Models for 6-DOF Arms using LIBERO"
 excerpt: "A LIBERO simulation framework that runs, collects data for and evaluates vision-language-action policies on a 6-DOF UR5e instead of the 7-DOF Franka Panda."
+section: experience
 demo: vla
 collection: portfolio
 role: "Mechatronics Engineer Intern · ASML"

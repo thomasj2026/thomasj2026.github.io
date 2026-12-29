@@ -67,7 +67,7 @@ export default async function (root) {
   s.scene.add(arena({ ring: 3.4, height: 3.5 })); arenaLight(s, 0, 3.6);
   const rod = new THREE.CylinderGeometry(.012, .012, 1, 8).translate(0, .5, 0), coral = new THREE.MeshBasicMaterial({ color: C.coral });
   const Dr = await Promise.all([C.mint, C.sun, C.sun, C.sun].map(async c => {
-    const q = quad(c), gm = new THREE.MeshBasicMaterial({ color: C.coral, transparent: true, opacity: 0, depthWrite: false }); await q.ready; const g = ghost(q, gm); q.spin(.01); q.scale.setScalar(.72); g.scale.setScalar(.72); g.renderOrder = 1;
+    const q = quad(c, { frame: 'crazyflie' }), gm = new THREE.MeshBasicMaterial({ color: C.coral, transparent: true, opacity: 0, depthWrite: false }); await q.ready; const g = ghost(q, gm); q.spin(.01); q.scale.setScalar(.72); g.scale.setScalar(.72); g.renderOrder = 1;
     const err = new THREE.Mesh(rod, coral), trail = line(c, 150, .5); s.scene.add(q, g, err, trail); return { q, g, gm, err, trail };
   }));
   const tag = label('GPS', C.mint, .17); s.scene.add(tag);

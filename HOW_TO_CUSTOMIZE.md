@@ -1,6 +1,6 @@
 # How to customize this site
 
-This is a Jekyll site. The menu is Projects, Research, About and Resume. Education, News, Work experience, Honors, Skills, Teaching and Travel are all sections of the About page.
+This is a Jekyll site. The menu is Projects, Research, Experience, About and Resume. A project or lab with `section: experience` in its front matter is listed under Experience instead of Projects or Research. Education, News, Work experience, Honors, Skills, Teaching and Travel are all sections of the About page.
 
 ## Preview locally
 

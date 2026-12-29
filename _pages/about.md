@@ -72,10 +72,10 @@ Nov 2026 – Present
 : Graduate Research Assistant, [Lamp Lighter Lab](https://lamplighterlab.mae.cornell.edu/)
 
 Sep 2026 – Present
-: Research Assistant, GeoDesiC Lab
+: GNC Engineer, [GeoDesiC Lab]({{ site.baseurl }}/research/geodesic-lab/)
 
 Aug 2026 – Dec 2026
-: Mechatronics Engineer Intern, ASML
+: Mechatronics Engineer Intern, [ASML]({{ site.baseurl }}/portfolio/portfolio-5/)
 
 May 2024 – Jul 2026
 : Mobile Robotics Research Assistant, RIP Lab
