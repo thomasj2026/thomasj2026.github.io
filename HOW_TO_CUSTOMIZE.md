@@ -26,14 +26,14 @@ The teaching text comes from `_teaching/2026-fall-cornell-ta.md`. Travel places 
 
 ## Edit the text around a demo
 
-`_data/demos.yml` has one entry per demo: its name, one-line summary, hint, note, image description and GitHub repo. The name and summary are also used on the project tiles. The longer write-up, dates, role and photos are in the project's own file in `_portfolio/` or `_research/`.
+`_data/demos.yml` has one entry per demo: its name, one-line summary, hint, note, image description and GitHub repo. The name and summary are also used on the project scenes. The longer write-up, dates, role and photos are in the project's own file in `_portfolio/` or `_research/`.
 
 The text on the home page opening scene is in `_pages/home.html`.
 
 ## Add a project
 
 1. Copy a file in `_portfolio/`, for example `portfolio-8.md`, and give it a new number.
-2. Change the title, excerpt, role, dates, tech, date and gallery. Photos go in `images/portfolio/`. `teaser` is the tile photo.
+2. Change the title, excerpt, role, dates, tech, date and gallery. Photos go in `images/portfolio/`. `teaser` is the photo that appears when you hover over the project.
 3. Projects are sorted by `date`, newest first. Add `top: 1`, `top: 2` and so on to pin a project ahead of the rest. On the Projects and Research pages the heading comes from `role: "Role · Organization"`, and the line below it from the organization, an optional `school:` and `dates:`. No other file needs a change.
 
 A project without a `demo:` line shows its teaser photo instead of a demo. It is listed under Projects but not on the home page.
@@ -43,7 +43,7 @@ To add a demo:
 1. Write `assets/js/interactive/demos/<key>.js`. Copy a short existing one to start. It exports one function that receives the demo box.
 2. Add a `<key>:` entry to `_data/demos.yml`.
 3. Add `demo: <key>` to the project file.
-4. Save a picture of it as `images/stills/<key>.jpg`. It shows on the tile until the video loads, and when the demo cannot run. A short video in `images/clips/<key>.mp4` plays on the tile (1600x1008, with a 960x604 copy for phones in `images/clips/small/`), and hovering shows the teaser photo. Without it the teaser photo is used on the tile.
+4. Save a picture of it as `images/stills/<key>.jpg`. It shows on the project's scene until the video loads, and when the demo cannot run. A short video in `images/clips/<key>.mp4` plays on the project's scene (1920x1080, with the subject right of the middle, and a 960x540 copy for phones in `images/clips/small/`), and hovering shows the teaser photo. The video is needed for a project to look right.
 
 
 ## Replace a 3D model
@@ -60,6 +60,6 @@ Each robot has its own file in `assets/js/interactive/models/`, such as `vessel.
 | Colors, type and layout | `assets/css/interactive.css` |
 | Page frame and footer | `_layouts/studio.html` |
 | Project page | `_layouts/project.html` |
-| Project tile | `_includes/tile.html` |
+| Project scene (the edge-to-edge video with text) | `_includes/scene.html` |
 | Menu, filters and photo viewer | `assets/js/interactive/site.js` |
 | Demo helpers (3D stage, sliders, buttons) | `assets/js/interactive/stage.js` |

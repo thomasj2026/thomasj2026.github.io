@@ -6,4 +6,4 @@ description: "Robotics projects by Thomas Istvan, each with a demo you can try i
 ---
 {% assign rest = site.portfolio | where_exp: "p", "p.section != 'experience'" | where_exp: "p", "p.top == nil" | sort: "date" | reverse %}{% assign ps = site.portfolio | where_exp: "p", "p.top" | sort: "top" | concat: rest %}<section class="sec top" data-tone="dark"><h1>Projects</h1>
 <p class="lead">Each one has a demo that runs in your browser.</p></section>
-{% for p in ps %}{% include role.html post=p n=forloop.index0 %}{% endfor %}
+<div class="scenes" data-tone="dark">{% for p in ps %}{% include scene.html post=p head='role' %}{% endfor %}</div>

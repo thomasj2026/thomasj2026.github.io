@@ -6,4 +6,4 @@ description: "Research by Thomas Istvan at Cornell University and the University
 ---
 {% assign rs = site.research | where_exp: "p", "p.section != 'experience'" | sort: "date" | reverse %}<section class="sec top" data-tone="dark"><h1>Research</h1>
 <p class="lead">Lab work at Cornell University and the University of Hawai'i at Mānoa.</p></section>
-{% for p in rs %}{% include role.html post=p n=forloop.index0 %}{% endfor %}
+<div class="scenes" data-tone="dark">{% for p in rs %}{% include scene.html post=p head='role' %}{% endfor %}</div>

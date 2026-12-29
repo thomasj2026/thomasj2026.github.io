@@ -17,18 +17,19 @@ let tile; function ripples() {
   tile = new THREE.DataTexture(d, n, n); tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.magFilter = THREE.LinearFilter; tile.minFilter = THREE.LinearMipmapLinearFilter; tile.generateMipmaps = true; tile.anisotropy = 8; tile.needsUpdate = true; return tile;
 }
 const black = () => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; };
-// sky is the colour near the horizon that the water mirrors. o: zenith colour, sun direction and colour, crest colour.
+// sky is the colour near the horizon that the water mirrors. o: zenith colour, sun direction and colour, crest colour, and bed (from bay.js):
+// the sea floor, which makes shallows clear and turquoise and lets waves run up the sand.
 export function sea(size, seg = 90, color = '#125a72', sky = '#c98a5c', o = {}) {
   const g = new THREE.PlaneGeometry(2, 2, seg, seg); g.rotateX(-Math.PI / 2); const q = g.attributes.position, warp = v => size / 2 * v * (.16 + .84 * v * v); for (let i = 0; i < q.count; i++) q.setXYZ(i, warp(q.getX(i)), 0, warp(q.getZ(i))); // finer near the middle
   const K = c => new THREE.Color(c), u = { uT: { value: 0 }, uAmp: { value: 1 }, uSky: { value: K(sky) }, uZen: { value: K(o.zenith || '#12395a') }, uSun: { value: new THREE.Vector3(...(o.sun || [-.62, .1, -.78])).normalize() }, uSunC: { value: K(o.sunColor || '#ff9a4a') }, uCrest: { value: K(o.crest || '#2f8f8c') }, uTile: { value: ripples() },
-    uFoam: { value: black() }, uFoamAt: { value: new THREE.Vector4(0, 0, 1, 0) }, uRefl: { value: black() }, uReflM: { value: new THREE.Matrix4() }, uRip: { value: 1 } };
-  const mt = new THREE.MeshStandardMaterial({ color, roughness: 1, metalness: 0, envMapIntensity: 0 });
+    uFoam: { value: black() }, uFoamAt: { value: new THREE.Vector4(0, 0, 1, 0) }, uRefl: { value: black() }, uReflM: { value: new THREE.Matrix4() }, uRip: { value: 1 } }; if (o.bed) { u.uBed = { value: o.bed.tex }; u.uBedAt = { value: o.bed.at }; }
+  const mt = new THREE.MeshStandardMaterial({ color, roughness: 1, metalness: 0, envMapIntensity: 0, transparent: !!o.bed });
   mt.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uT,uAmp;varying vec3 vSea;`)
       .replace('#include <begin_vertex>', `vec3 transformed=position;vec2 p=(modelMatrix*vec4(position,1.)).xz;{float h=0.,t=uT;${RISE}transformed.y+=uAmp*h;vSea=vec3(p.x,h*uAmp,p.y);}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform float uT,uAmp,uRip;uniform vec3 uSky,uZen,uSun,uSunC,uCrest;uniform sampler2D uTile,uFoam,uRefl;uniform vec4 uFoamAt;uniform mat4 uReflM;varying vec3 vSea;
+uniform float uT,uAmp,uRip;uniform vec3 uSky,uZen,uSun,uSunC,uCrest;uniform sampler2D uTile,uFoam,uRefl;uniform vec4 uFoamAt;uniform mat4 uReflM;varying vec3 vSea;${o.bed ? 'uniform sampler2D uBed;uniform vec4 uBedAt;' : ''}
 vec3 heaven(vec3 r){float h=max(r.y,0.),s=max(dot(r,uSun),0.);return mix(uSky,uZen,smoothstep(0.,.55,h))+uSunC*(pow(s,7.)*.55)*exp(-h*3.);}`)
       .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
       .replace('#include <normal_fragment_maps>', `vec2 p=vSea.xz,d=vec2(0.);float t=uT,far=length(vViewPosition);${SLOPE}d*=uAmp;
@@ -38,11 +39,12 @@ vec3 wn=normalize(vec3(-d.x,1.,-d.y));normal=normalize((viewMatrix*vec4(wn,0.)).
       .replace('#include <opaque_fragment>', `{vec3 V=normalize(cameraPosition-vSea),R=reflect(-V,wn);R.y=abs(R.y);float nv=max(dot(wn,V),.03),F=.02+.98*pow(1.-nv,5.);F*=1./(1.+.35*uAmp*F);
 float sh=mix(.35,1.,getShadowMask());vec3 lit=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.004));
 float up=clamp(.5+vSea.y*3.2+(a1.a-.5)*.7,0.,1.);vec3 body=diffuseColor.rgb*(.30+.28*sh)+uCrest*(.03+.20*up*up)*sh*(1.+1.6*pow(max(dot(-V,uSun),0.),3.));
+${o.bed ? `vec2 bd=texture2D(uBed,(p-uBedAt.xy)*uBedAt.zw).rg;float run=.05*sin(t*.8+p.y*.21+3.*a3.a),dep=max(vSea.y+run-bd.r,0.);body=mix(vec3(.15,.74,.72),vec3(.03,.50,.56),smoothstep(.1,1.5,dep));body=mix(body,vec3(.012,.20,.42),smoothstep(1.3,6.5,dep))*(.42+.58*sh)*(.86+.3*up);body*=1.-.28*smoothstep(.55,.8,texture2D(uTile,p*.021).a)*smoothstep(.8,2.,dep);` : ''}
 vec3 mir=heaven(R);vec4 rc=uReflM*vec4(p.x,0.,p.y,1.);vec2 ru=rc.xy/rc.w+d*vec2(.10,.05);vec4 rf=texture2D(uRefl,ru);if(rc.w>0.&&ru.x>0.&&ru.x<1.&&ru.y>0.&&ru.y<1.)mir=mix(mir,rf.rgb,rf.a);
 float g=pow(max(dot(R,uSun),0.),260.)*3.+pow(max(dot(R,uSun),0.),30.)*.16;outgoingLight=mix(body,mir,F)+uSunC*g*sh*(1.-.6*rf.a);
 float lace=texture2D(uTile,p*.62+rip*.09).b*.62+texture2D(uTile,p.yx*1.7+.3-rip*.05).b*.38;vec2 fu=p-uFoamAt.xy;float fm=texture2D(uFoam,p*uFoamAt.z).r*smoothstep(.5,.36,max(abs(fu.x),abs(fu.y))*uFoamAt.z)*uFoamAt.w;
-fm+=smoothstep(.10,.2,vSea.y*(.6+.8*a3.a))*.55*exp(-far*.03);
-float froth=smoothstep(1.-fm,1.36-fm*.7,lace+fm*.42);outgoingLight=mix(outgoingLight+uCrest*.16*min(fm,1.),min(lit*.5+uSky*.3,vec3(1.1))*vec3(.92,.98,1.)*(.8+.35*lace),clamp(froth,0.,.94));}
+${o.bed ? `float wv=fract(bd.g*.13+t*.075+.5*a3.a+.04*sin(p.y*.3)),near=smoothstep(-9.,-1.5,bd.g);fm+=near*(smoothstep(.80,.97,wv)*smoothstep(1.,.985,wv)*.9+.25*smoothstep(.45,.95,wv))+.95*smoothstep(.16,.0,dep);` : 'fm+=smoothstep(.10,.2,vSea.y*(.6+.8*a3.a))*.55*exp(-far*.03);'}
+float froth=smoothstep(1.-fm,1.36-fm*.7,lace+fm*.42);outgoingLight=mix(outgoingLight+uCrest*.16*min(fm,1.),min(lit*.5+uSky*.3,vec3(1.1))*vec3(.92,.98,1.)*(.8+.35*lace),clamp(froth,0.,.94));${o.bed ? 'diffuseColor.a=clamp(max(max(1.-exp(-dep*.75),F*.9),froth),0.,1.)*smoothstep(0.,.02,dep);' : ''}}
 #include <opaque_fragment>`);
   };
   const m = new THREE.Mesh(g, mt); m.receiveShadow = true; m.frustumCulled = false; m.sky = u.uSky.value; m.u = u; m.amp = 1;
