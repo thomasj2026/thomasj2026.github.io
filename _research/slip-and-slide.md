@@ -3,11 +3,13 @@ title: "Slip and Slide: Learned Sliding for a Robot Dog"
 excerpt: "Teaching a Unitree Go2 robot dog to slide on purpose, so it can move and stop on low-friction ground."
 demo: slide
 collection: research
-role: "MAE 5110 Course Project · Cornell University"
+role: "Graduate Research Assistant · Lamp Lighter Lab"
+school: "Cornell University"
+same_role: true # listed under the project before it, without repeating the role
 dates: "Aug 2026 – Dec 2026"
 tech: ["Reinforcement learning (PPO)", "MuJoCo Warp", "PyTorch", "State estimation", "Unitree Go2"]
 code: "https://github.com/Echo-Lee/MAE5110-LeggedRobot-Project/tree/ti237CU/warp-cuda-graph"
-date: 2026-12-01
+date: 2026-10-31
 redirect_from: /portfolio/portfolio-10/
 gallery:
   - file: unitree-go2.jpg
@@ -24,11 +26,12 @@ Most walking robots treat a slip as a mistake. Slip and Slide teaches a robot do
 * **Push and glide:** each leg has its own clock. In the push half, the foot drives the robot. In the glide half, it can stay on the ground if dragging it costs little, which is true on ice and false on a dry floor. The policy learns when to do which.
 * **Feeling the floor:** the robot has no friction sensor. A small network reads half a second of motion, joint and torque data and estimates friction and body speed. It learns alongside the policy.
 * **A speed it can keep:** on slippery ground the robot cannot speed up or stop quickly, so its target speed changes only as fast as the estimated friction allows.
+* **Steering a slide:** the robot can also change its heading while it slides. Turning and braking share the same friction, so a turning slide runs longer than a straight one. At least half of the friction is always kept for braking.
 * **Practice on many floors:** in simulation the friction ranges from 0.05, like wet ice, to 1.0. It can change partway through a run and differ between feet.
 
 ## What I worked on
 
-This was a team project, built on the Lamp Lighter Lab's BigRedGym training code. My commits include:
+Slip and Slide is part of my research with the Lamp Lighter Lab, alongside [concurrent optimization]({{ site.baseurl }}/research/lamp-lighter-lab/). It is a team project that began in Cornell's MAE 5110 course and builds on the lab's BigRedGym training code. My commits include:
 
 * Replaying the simulator's physics as recorded GPU graphs, which made training about 4 to 6 times faster
 * Debugging the policy on the robot and moving control to 50 Hz, a rate its onboard computer can hold

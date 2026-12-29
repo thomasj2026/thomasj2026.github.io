@@ -22,12 +22,12 @@ export function arena({ size = 11, height = 4.6, floor = 0, ring = 3.6 } = {}) {
   // Frame, net and cameras.
   for (const x of [-h, 0, h]) for (const z of [-h, 0, h]) if (x || z) { b.add(rbox(.07, height, .07, .012), alu, [x, height / 2, z]); b.add(rbox(.24, .03, .24, .01), dark, [x, .015, z]); b.add(rbox(.11, .1, .11, .015), joint, [x, height, z]); }
   for (const s of [-h, h]) for (const y of [height, .09]) { b.add(rbox(size, .06, .06, .012), alu, [0, y, s]); b.add(rbox(.06, .06, size, .012), alu, [s, y, 0]); }
-  const cams = []; for (const s of [-1, 1]) for (const o of [-.5, .5]) cams.push([o * h * 1.3, s * h], [s * h, o * h * 1.3]);
+  const cams = []; g.led = led; for (const s of [-1, 1]) for (const o of [-.5, .5]) cams.push([o * h * 1.3, s * h], [s * h, o * h * 1.3]);
   for (const [x, z] of cams) {
     const p = new THREE.Vector3(x * .985, height - .2, z * .985), d = new THREE.Vector3(0, .8, 0).sub(p).normalize(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d)), at = k => p.clone().addScaledVector(d, k).toArray(), r = [e.x, e.y, e.z], turn = new THREE.Quaternion().setFromEuler(e);
     const put = (geo, m, k) => b.add(geo.clone().applyQuaternion(turn), m, at(k)); put(rbox(.17, .17, .17, .02), shell, 0); put(new THREE.CylinderGeometry(.072, .072, .03, 28).rotateX(Q), joint, .09); put(new THREE.TorusGeometry(.056, .009, 8, 28), led, .106); put(new THREE.CylinderGeometry(.036, .036, .05, 22).rotateX(Q), dark, .1); put(new THREE.CylinderGeometry(.03, .03, .004, 22).rotateX(Q), lens, .126); b.add(rbox(.035, .2, .035, .006), alu, [x, height - .08, z]);
   }
-  b.into(g);
+  g.cams = cams.map(([x, z]) => new THREE.Vector3(x * .985, height - .2, z * .985)); b.into(g);
   const net = paint(128, 128, (x, n) => { x.clearRect(0, 0, n, n); x.strokeStyle = 'rgba(216,226,228,.95)'; x.lineWidth = 3; x.beginPath(); for (const k of [0, 32, 64, 96, 128]) { x.moveTo(k, 0); x.lineTo(k, n); x.moveTo(0, k); x.lineTo(n, k); } x.stroke(); }); net.repeat.set(size * 2.4, height * 2.4);
   const nm = new THREE.MeshBasicMaterial({ map: net, color: '#8ea3ab', transparent: true, opacity: .3, depthWrite: false }); // seen from inside only, so the near sides never cover the view
   for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, height), nm); m.position.set([0, h, 0, -h][i], height / 2, [-h, 0, h, 0][i]); m.rotation.y = -i * Q; g.add(m); }

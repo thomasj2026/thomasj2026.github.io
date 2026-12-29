@@ -21,5 +21,10 @@ Working in Cornell's [GeoDesiC Lab](https://geodesic.mae.cornell.edu/) on state 
 
 ## The problem in the demo
 
-A quadrotor has to know which way it is tilted to stay in the air. A gyro measures how fast it turns, but adding up those readings also adds up their errors. Gravity shows which way is down, and a compass shows the heading. A filter uses both to correct the gyro and to estimate its bias.
+A quadrotor can only push along its own up direction, so to follow a path it has to tilt, and to tilt correctly it has to know where it is and which way it points.
+
+* **IMU on board:** an accelerometer and gyro report hundreds of times a second. Adding up their readings gives position and tilt, but the errors add up too, and the estimate drifts away in seconds.
+* **Vicon cameras:** cameras around the room locate reflective markers on the drone to about a millimeter. They are slower, they lose the drone when something blocks the view, and they sometimes mix up two markers.
+* **Both together:** a filter predicts with the IMU and corrects with the cameras. It estimates the IMU's own errors, ignores camera frames that cannot be right, and carries the drone through short gaps.
+* **Control:** the controller compares the estimate with the path, works out the push it needs, and tilts the drone to point its thrust that way.
 

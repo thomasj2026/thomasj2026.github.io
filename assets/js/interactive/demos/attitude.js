@@ -1,65 +1,45 @@
-// Attitude estimation with a textbook nonlinear complementary filter (Mahony et al., 2008): gyro integration corrected by
-// the gravity and magnetic-field directions, with online gyro-bias estimation. Generic illustration, not lab code or results.
-import { THREE, C, stage3d, loop, controls, gauss, clamp, still } from '../stage.js';
+// A quadrotor flying a helix or a figure-8 between motion-capture cameras. The vehicle, controller and filter are in fly.js; this file draws them.
+// Generic textbook methods, not lab code or results.
+import { THREE, C, stage3d, loop, controls, line, text, clamp, still } from '../stage.js';
 import { quad } from '../models.js';
 import { ghost } from '../models/quad.js';
 import { arena, arenaLight } from '../models/arena.js';
-import { label } from './label.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Quat = () => new THREE.Quaternion(), D = Math.PI / 180, H = 1 / 240, RANGE = 250 * D;
-const UP = V(0, 1, 0), FIELD = V(.8, -.6, 0).normalize(), BIASDIR = V(1, -.8, .5).normalize();
-
-export function makeSim() {
-  const S = { bias: 6, noise: .1, kp: 1.5, acc: true, mag: true, q: Quat(), f: Quat(), g: Quat(), bh: V(), t: 0 };
-  const w = V(), gy = V(), e = V(), z = V(), n = V(), ax = V(), spin = V(), eu = new THREE.Euler(), qd = Quat(), dq = Quat(), qi = Quat(), fi = Quat();
-  const jitter = () => n.set(gauss(), gauss(), gauss()).multiplyScalar(S.noise), turn = (o, r, dt) => { const a = r.length() * dt; if (a > 1e-9) o.multiply(dq.setFromAxisAngle(ax.copy(r).normalize(), a)).normalize(); };
-  const wanted = () => qd.setFromEuler(eu.set(.5 * Math.sin(S.t * .9), .35 * S.t, .45 * Math.cos(S.t * .6), 'YXZ'));
-  S.reset = () => { spin.set(0, 0, 0); S.bh.set(0, 0, 0); S.q.copy(wanted()); S.g.copy(S.q); S.f.copy(S.q).multiply(dq.setFromAxisAngle(ax.set(.6, .6, .5).normalize(), 40 * D)); };
-  S.shove = r => { if (r) spin.copy(r); else spin.set(gauss(), .5 * gauss(), gauss()).normalize().multiplyScalar(13); };
-  S.sensors = m => { S.acc = m !== 'none'; S.mag = m === 'both'; S.bh.set(0, 0, 0); }; // the bias estimate starts over with each sensor set
-  S.step = () => {
-    S.t += H; spin.multiplyScalar(Math.exp(-H * 1.6));
-    qi.copy(S.q).invert().multiply(wanted()); if (qi.w < 0) qi.set(-qi.x, -qi.y, -qi.z, -qi.w); w.set(qi.x, qi.y, qi.z).multiplyScalar(5).add(spin); turn(S.q, w, H); // hover controller plus the shove
-    gy.copy(w).addScaledVector(BIASDIR, S.bias * D).add(jitter()); gy.set(clamp(gy.x, -RANGE, RANGE), clamp(gy.y, -RANGE, RANGE), clamp(gy.z, -RANGE, RANGE)); turn(S.g, gy, H);
-    e.set(0, 0, 0); qi.copy(S.q).invert(); fi.copy(S.f).invert();
-    for (const [on, r] of [[S.acc, UP], [S.mag, FIELD]]) if (on) { z.copy(r).applyQuaternion(qi).add(jitter()).normalize(); e.add(z.cross(ax.copy(r).applyQuaternion(fi))); }
-    S.bh.addScaledVector(e, -.2 * S.kp * H); turn(S.f, gy.sub(S.bh).addScaledVector(e, S.kp), H);
-  };
-  const a = V(), b = V();
-  S.tilt = () => a.copy(UP).applyQuaternion(qi.copy(S.q).invert()).angleTo(b.copy(UP).applyQuaternion(fi.copy(S.f).invert())) / D;
-  S.heading = () => { qi.copy(S.q).multiply(fi.copy(S.f).invert()); const h = 2 * Math.atan2(qi.y, qi.w) / D; return Math.abs(h > 180 ? h - 360 : h < -180 ? h + 360 : h); };
-  S.gyro = () => S.q.angleTo(S.g) / D; S.biasFound = () => S.bh.dot(BIASDIR) / D;
-  S.reset(); return S;
-}
-
+import { flight, PATHS, PERIOD } from './fly.js';
+const H = 1 / 400, BIG = .85;
 export default async function (root) {
-  const s = stage3d(root, { dist: 5.5, el: .24, az: 1.1, min: 3.2, max: 11, bg: '#0a141b' }), ui = controls(root), S = makeSim();
-  const room = arena({ size: 12, height: 3.7, ring: 4.2 }); s.scene.add(room);
-  const pale = new THREE.MeshBasicMaterial({ color: C.foam, transparent: true, opacity: .17, depthWrite: false });
-  let T0; const make = (color, name, truth) => {
-    const g = new THREE.Group(), q = quad(color), tag = label(name, color, .15); q.scale.setScalar(1.2); g.add(q, tag); q.spin(.01);
-    let o = null; if (!truth) { o = new THREE.Group(); const m = ghost(T0, pale); m.scale.setScalar(1.2); o.add(m); g.add(o); } else T0 = q;
-    s.scene.add(g); return { g, q, o, tag };
+  const s = stage3d(root, { target: [0, 1.6, 0], dist: 6.5, el: .25, az: .95, min: 2.2, max: 11, bg: '#0a141b' }), ui = controls(root), S = flight(), room = arena({ size: 9, height: 3.9, ring: 3 }), { scene, o } = s; scene.add(room); arenaLight(s, 0, 4); scene.children.find(q => q.isDirectionalLight).shadow.camera.updateProjectionMatrix();
+  const Q = quad(C.sun), pale = new THREE.MeshBasicMaterial({ color: C.sun, transparent: true, opacity: .2, depthWrite: false }), E = new THREE.Group(); Q.scale.setScalar(BIG); Q.spin(.01); { const m = ghost(Q, pale); m.scale.setScalar(BIG); E.add(m); } scene.add(Q, E);
+  // Wanted path, flown trail, and the three axes the filter believes in
+  const want = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: C.mint, transparent: true, opacity: .6, toneMapped: false })), trail = line(C.sun, 520, .95), aim = new THREE.Mesh(new THREE.SphereGeometry(.035, 16, 12), new THREE.MeshBasicMaterial({ color: C.mint, toneMapped: false })); scene.add(want, trail, aim);
+  const plot = k => { const N = k === 'helix' ? 260 : 120, p = []; for (let i = 0; i <= N; i++) p.push(new THREE.Vector3(...PATHS[k](i / N * PERIOD[k] / (k === 'helix' ? 2 : 1)))); want.geometry.dispose(); want.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), N * 2, .009, 6); }; plot('helix');
+  for (const [v, c] of [[[1, 0, 0], '#ff6b4a'], [[0, 0, 1], '#5fd6b4'], [[0, 1, 0], '#6db8ff']]) { const m = new THREE.MeshBasicMaterial({ color: c, toneMapped: false }), d = new THREE.Vector3(...v), a = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .42, 8).translate(0, .21, 0), m), b = new THREE.Mesh(new THREE.ConeGeometry(.024, .07, 12).translate(0, .44, 0), m); a.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); b.quaternion.copy(a.quaternion); E.add(a, b); }
+  // Sight lines from the cameras to the markers
+  const cams = room.cams, rp = new Float32Array(cams.length * 6), rays = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(rp, 3)), new THREE.LineBasicMaterial({ color: '#ff5a48', transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending })); rays.frustumCulled = false; scene.add(rays);
+
+  let auto = true, clock = 0; const mine = () => { auto = false; };
+  const path = ui.choice('Path', [['helix', 'Helix'], ['eight', 'Figure-8']], 'helix', v => { mine(); fly(v); }), fly = v => { S.go(v); plot(v); path.set(v); };
+  ui.choice('Position and tilt come from', [['both', 'Vicon and IMU'], ['pose', 'Vicon only'], ['imu', 'IMU only']], 'both', v => { mine(); S.sense(v); trail.clear(); });
+  ui.slider('Flying speed', { min: .5, max: 3, step: .1, value: S.speed, fmt: v => v.toFixed(1) + ' m/s' }, v => { S.speed = v; });
+  ui.slider('Wind', { min: 0, max: 6, step: .5, value: 0, fmt: v => v ? v.toFixed(1) + ' m/s' : 'none' }, v => { S.wind = v; });
+  ui.slider('Vicon frames with swapped markers', { min: 0, max: .3, step: .01, value: S.bad, fmt: v => Math.round(v * 100) + '%' }, v => { S.bad = v; });
+  ui.buttons(['Block the cameras', () => { mine(); S.block(2); }, 1], ['Shove it', () => { mine(); const a = Math.random() * 6.3; S.push(new THREE.Vector3(1.8 * Math.cos(a), .4, 1.8 * Math.sin(a))); }]);
+  const rt = ui.read('Off the path'), re = ui.read('Estimate is off by', 'sun'), ra = ui.read('Tilt estimate off by', 'sun'), rc = ui.read('Vicon'), rj = ui.read('Bad frames rejected');
+  const over = document.createElement('canvas'), g = over.getContext('2d'); over.style.pointerEvents = 'none'; s.view.append(over); const log = [], N = 240; let tick = 0, carry = 0, frame = 0;
+
+  const step = dt => {
+    if (auto) { clock += dt; if (clock > 24) { clock = 0; fly(S.path === 'helix' ? 'eight' : 'helix'); } }
+    carry += dt; while (carry >= H) { S.step(); carry -= H; } const b = S.believed(); if (S.fell === S.t) trail.clear();
+    Q.position.copy(S.p); Q.quaternion.copy(S.q); Q.spin(dt); E.position.copy(b.p); E.quaternion.copy(b.q); aim.position.copy(S.ref); trail.push(S.p.x, S.p.y, S.p.z);
+    const seen = S.lost <= 0; rays.visible = seen; if (seen) { cams.forEach((c, i) => { rp.set([c.x, c.y, c.z, S.p.x, S.p.y + .05, S.p.z], i * 6); }); rays.geometry.attributes.position.needsUpdate = true; rays.material.opacity = S.glitch > 0 ? .4 : .22; rays.material.color.set(S.glitch > 0 ? C.sun : '#ff5a48'); }
+    room.led.color.set(seen ? '#ff4a36' : '#3a1a16'); if ((tick += dt) > 1 / 30) { tick = 0; log.push([S.track() * 100, S.off() * 100, seen, S.glitch > 0]); if (log.length > N) log.shift(); }
+    if (frame++ % 8 === 0) { const t = S.track() * 100, e = S.off() * 100, a = S.tilt(); rt(t.toFixed(1) + ' cm', t > 25); re((e < 1 ? e.toFixed(2) : e.toFixed(1)) + ' cm', e > 10); ra(a.toFixed(1) + '°', a > 10); rc(S.mode === 'imu' ? 'switched off' : seen ? '8 cameras, 100 Hz' : `blocked, ${Math.max(0, S.blind).toFixed(1)} s left`, !seen); rj(S.mode === 'both' ? `${S.est.rejected} of ${S.est.frames.toLocaleString('en-US')}` : 'no filter to check'); if (S.mode === 'imu') rj('–'); }
   };
-  const T = make(C.foam, 'Real drone', true), F = make(C.sun, 'Filter'), G = make(C.coral, 'Gyro only'), row = [F, T, G];
-  // What the reference sensors measure, drawn on the real drone.
-  const marks = [], arrow = (dir, color, name) => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color, transparent: true }), a = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .8, 8).translate(0, .4, 0), m), b = new THREE.Mesh(new THREE.ConeGeometry(.045, .13, 14).translate(0, .85, 0), m), t = label(name, color, .11); a.quaternion.setFromUnitVectors(UP, dir); b.quaternion.copy(a.quaternion); t.position.copy(dir).multiplyScalar(1.03); g.add(a, b, t); T.g.add(g); marks.push(g); return on => { m.opacity = t.material.opacity = on ? 1 : .15; }; };
-  const grav = arrow(V(0, -1, 0), C.mint, 'gravity'), field = arrow(FIELD, '#7cc4f0', 'magnetic field'), show = () => { grav(S.acc); field(S.mag); };
-  ui.choice('Sensors correcting the gyro', [['both', 'Accelerometer and compass'], ['acc', 'Accelerometer only'], ['none', 'None']], 'both', v => { S.sensors(v); show(); });
-  ui.slider('Gyro bias', { min: 0, max: 20, step: .5, value: S.bias, unit: '°/s' }, v => { S.bias = v; });
-  ui.slider('Sensor noise', { min: 0, max: .5, step: .01, value: S.noise, fmt: v => v < .05 ? 'low' : v < .25 ? 'medium' : 'high' }, v => { S.noise = v; });
-  ui.slider('Trust in those sensors', { min: 0, max: 6, step: .1, value: S.kp }, v => { S.kp = v; });
-  ui.buttons(['Give it a shove', () => S.shove(), 1], ['Restart', S.reset]);
-  // Tapping a drone pushes it at that point.
-  let tap = null; const p = V(), r = V();
-  s.cv.addEventListener('pointerdown', e => { const h = s.ray(e).intersectObjects(row.map(o => o.q))[0], o = h && row.find(o => { let n = h.object; while (n && n !== o.g) n = n.parent; return n; }); tap = o && { x: e.clientX, y: e.clientY, w: r.copy(h.point).sub(o.g.position).cross(s.ray(e).ray.direction).clone() }; });
-  s.cv.addEventListener('pointerup', e => { if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 6 && tap.w.length() > .02) S.shove(tap.w.normalize().multiplyScalar(13).applyQuaternion(S.q.clone().invert())); tap = null; });
-  const rt = ui.read('Filter tilt error', 'sun'), rh = ui.read('Filter heading error', 'sun'), rg = ui.read('Gyro-only error'), rb = ui.read('Bias found'); let carry = 0, frame = 0; if (still) for (let i = 0; i < 2400; i++) S.step(); if (s.cam.aspect < 1) s.o.dist = 7.6;
-  loop(s.view, dt => {
-    carry += dt; while (carry >= H) { S.step(); carry -= H; }
-    const tall = s.cam.aspect < 1, az = s.o.az; s.o.el = Math.max(.03, s.o.el); marks.forEach(g => { const t = g.children[2], w = t.userData.w ||= t.scale.clone(); g.scale.setScalar(tall ? .74 : 1); t.scale.copy(w).multiplyScalar(tall ? 1.8 : 1); }); marks[1].children[2].position.set(...(tall ? [1.4, -.62, 0] : [.824, -.618, 0])); const floor = tall ? -3.1 : -1.55; if (room.position.y !== floor) { room.position.y = floor; arenaLight(s, floor, tall ? 3.4 : 3.8); }
-    row.forEach((o, i) => { const k = i - 1; if (tall) o.g.position.set(0, -k * 1.95 - .1, 0); else o.g.position.set(k * 2.05 * Math.sin(az), 0, -k * 2.05 * Math.cos(az)); o.tag.position.set(0, tall ? .72 : .95, 0); o.q.spin(dt); });
-    T.q.quaternion.copy(S.q); F.q.quaternion.copy(S.f); G.q.quaternion.copy(S.g); F.o.quaternion.copy(S.q); G.o.quaternion.copy(S.q);
-    if (frame++ % 6 === 0) { const a = S.tilt(), h = S.heading(), g = S.gyro(); rt(a.toFixed(1) + '°', a > 15); rh(h.toFixed(1) + '°', h > 15); rg(g.toFixed(0) + '°', g > 15); rb(S.acc && S.kp ? `${S.biasFound().toFixed(1)} of ${S.bias.toFixed(1)}°/s` : 'needs a sensor'); }
-    s.render();
-  });
+  const chart = (W, H2) => { // both errors on a log scale, 0.2 mm to 3 m
+    const small = W < 560, w = small ? W * .48 : clamp(W * .3, 220, 330), h = w * .42, a = W - w - 18, b = 36, x = i => a + (i + N - log.length) / (N - 1) * w, y = v => b + h * (1 - (Math.log10(clamp(v, .02, 300)) + 1.7) / 4.18), t = { size: small ? 11.5 : 13, color: '#c9d9e0' };
+    g.fillStyle = 'rgba(6,24,42,.84)'; g.beginPath(); g.roundRect(a - (small ? 44 : 50), 10, w + (small ? 54 : 62), h + 56, 10); g.fill(); text(g, 'Error, last 8 s', a, b - 10, { ...t, color: C.foam }); g.lineWidth = 1; for (const [v, n] of [[.1, '1 mm'], [1, '1 cm'], [10, '10 cm'], [100, '1 m']]) { g.strokeStyle = C.line; g.beginPath(); g.moveTo(a, y(v)); g.lineTo(a + w, y(v)); g.stroke(); text(g, n, a - 6, y(v) + 4, { ...t, size: t.size - 1, align: 'right' }); }
+    log.forEach((r, i) => { if (!r[2]) { g.fillStyle = 'rgba(255,107,74,.2)'; g.fillRect(x(i), b, w / N + 1, h); } else if (r[3]) { g.fillStyle = 'rgba(255,184,28,.22)'; g.fillRect(x(i), b, w / N + .6, h); } });
+    for (const [k, c] of [[0, C.mint], [1, C.sun]]) { g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); log.forEach((r, i) => g.lineTo(x(i), y(r[k]))); g.stroke(); } text(g, 'off the path', a, b + h + 16, { ...t, color: C.mint, weight: 600 }); const m = g.measureText('off the path').width; text(g, 'estimate', a + m + 14, b + h + 16, { ...t, color: C.sun, weight: 600 });
+  };
+  const draw = s.render; s.render = () => { const W = s.view.clientWidth, H2 = s.view.clientHeight, small = W < 560, d = Math.min(2, devicePixelRatio || 1); o.el = Math.max(.02, o.el); s.cam.setViewOffset(W, H2, W * (small ? 0 : .05), -H2 * (small ? .1 : .02), W, H2); draw(); if (over.width !== Math.round(W * d) || over.height !== Math.round(H2 * d)) { over.width = Math.round(W * d); over.height = Math.round(H2 * d); } g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H2); chart(W, H2); };
+  if (s.cam.aspect < 1) o.dist = 8.6; if (still) for (let i = 0; i < 300; i++) step(1 / 30); loop(s.view, dt => { step(dt); s.render(); });
 }

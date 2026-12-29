@@ -2,7 +2,8 @@
 title: "Reticle-Handling Robot Arm — ASML"
 excerpt: "Restoring an ASML-donated Sankyo SR7150 reticle-handling robot for student use: controller power, legacy-software communication, ROS 2 control, and a safety light curtain."
 section: experience
-demo: curtain
+demo: ros
+also: curtain # a second demo lower on the page
 collection: portfolio
 role: "Mechatronics Engineer Intern · ASML"
 dates: "Aug 2026 – Dec 2026"
@@ -38,6 +39,10 @@ header:
 ---
 
 Worked on bringing an ASML-donated Sankyo SR7150 reticle-handling robot and its SC3150 controller back into service for future Cornell student use, as part of a five-person team, alongside vision-language-action (VLA) evaluation for reticle handling. The work spanned controller power, legacy software and communication, robot control, and machine safety.
+
+## How ROS 2 runs the arm
+
+ROS 2 splits a robot's software into small programs, called nodes, that send each other messages. One node decides which block to pick up. A planner turns that into joint angles and a timed path. A controller from ros2_control follows the path and reports where the joints really are. Because each part only sees messages, the old controller could be replaced without rewriting everything around it.
 
 ## How the light curtain works
 

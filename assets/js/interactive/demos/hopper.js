@@ -28,7 +28,7 @@ export function swing(u, from, to, y) { const a = lerp(from, to, ease(clamp(u / 
 const tdTime = (al, y0) => Math.sqrt(Math.max(0, 2 * (y0 - L0 * Math.sin(al)) / G)) / DT; // samples from the apex to touchdown
 
 export default function (root) {
-  const s = stage3d(root, { target: [.35, .78, 0], dist: 3.8, az: 1.36, el: .13, min: 1.6, max: 9, fov: 36, bg: '#131e27' }), ui = controls(root), map = document.createElement('canvas'), mg = map.getContext('2d'), { scene, cam, o } = s; map.width = NX; map.height = NY;
+  const s = stage3d(root, { target: [.12, .8, 0], dist: 4.2, az: 1.36, el: .13, min: 1.6, max: 9, fov: 36, bg: '#131e27' }), ui = controls(root), map = document.createElement('canvas'), mg = map.getContext('2d'), { scene, cam, o } = s; map.width = NX; map.height = NY;
   // Robot, track and overlays: footprints, hip path and the push from the ground
   const bot = hopper(), track = lab(), world = new THREE.Group(), trail = line(C.sun, 420, .55), M4 = new THREE.Matrix4(), key = scene.children.find(q => q.isDirectionalLight); scene.add(world); world.add(bot.g, track, trail); scene.fog = new THREE.Fog('#131e27', 4.6, 15);
   key.position.set(2.2, 5.5, 3.2); key.intensity = 3.4; scene.children.find(q => q.isHemisphereLight).intensity = .55; Object.assign(key.shadow.camera, { left: -4, right: 4, top: 3, bottom: -3, far: 14 }); key.shadow.camera.updateProjectionMatrix(); key.shadow.normalBias = .008;
@@ -41,8 +41,9 @@ export default function (root) {
   const reset = () => { st = [Y0, V0]; X = 0; n = 0; dead = false; fall = null; feet = []; trail.clear(); camx = 0; bot.stiff = k; next(); };
   const sk = ui.slider('Leg stiffness (hardware)', { min: KR[0], max: KR[1], step: .5, value: k, unit: ' kN/m' }, v => { k = v; reset(); });
   const sa = ui.slider('Landing angle (control)', { min: AR[0], max: AR[1], step: .5, value: al, unit: '°' }, v => { al = v; reset(); });
+  ui.choice('Tail', [['on', 'Swings against the leg'], ['off', 'Held still']], 'on', v => { bot.tail = v === 'on'; });
   ui.buttons(['Find an angle that works', () => { let K = k; while (!match(K)) K += .5; sk.show(K); k = K; sa.set(match(K)); }, 1], ['Run again', reset]);
-  const rn = ui.read('Steps taken', 'sun'), rv = ui.read('Forward speed'); reset();
+  const rn = ui.read('Steps taken', 'sun'), rv = ui.read('Forward speed'), rb = ui.read('Body rocks by'); let rock = [0, 0]; reset();
 
   let W = 1, H = 1; const box = () => { const w = W < 560 ? W * .48 : clamp(W * .31, 200, 330); return [W - w - 16, 40, w, w * .6]; };
   pointer(pad, (x, y, p) => {
@@ -88,6 +89,6 @@ export default function (root) {
     const p = last = advance(dt); camx += fall ? (p.x - camx) * Math.min(1, 3 * dt) : st[1] * SLOW * dt + (p.x - camx) * Math.min(1, 4 * dt); if (Math.abs(p.x - camx) > 2) camx = p.x;
     trail.push(p.x, p.y, 0); if (p.foot != null && feet[feet.length - 1] !== p.foot) { feet.push(p.foot); if (feet.length > 12) feet.shift(); } prints.count = feet.length; feet.forEach((f, j) => prints.setMatrixAt(j, M4.makeTranslation(f, .003, 0))); prints.instanceMatrix.needsUpdate = true;
     const F = p.len ? k * (L0 - p.len) : 0; arrow.visible = F > .15; if (arrow.visible) { arrow.position.set(p.foot, .01, .075); arrow.rotation.z = Math.atan2(p.foot - p.x, p.y); const l = F * .11; shaft.scale.y = l; tip.position.y = l; } // ground force, 1 kN drawn as 110 mm
-    track.at(p.x, p.y); s.render(); rn(n + (dead && fall ? ', then fell' : ''), !!fall); rv(fall ? '–' : st[1].toFixed(1) + ' m/s');
+    track.at(p.x, p.y); s.render(); rn(n + (dead && fall ? ', then fell' : ''), !!fall); rv(fall ? '–' : st[1].toFixed(1) + ' m/s'); const e = Math.exp(-dt / .5), bp = bot.bodyPitch / D; rock = [Math.max(bp, rock[0] * e), Math.min(bp, rock[1] * e)]; const sway = Math.round(rock[0] - rock[1]); rb(fall ? '–' : sway < 1 ? 'nothing' : sway + '°', sway > 8);
   });
 }

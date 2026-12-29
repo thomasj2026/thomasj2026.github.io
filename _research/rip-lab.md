@@ -18,9 +18,15 @@ gallery:
   - file: rip-wheel-lattice-test.jpg
     alt: "Black 3D-printed lattice wheel with rim magnets resting on a steel plate in a tensile testing machine"
     caption: "Wheel pull-off testing: Investigating compliant magnetic wheel designs with 95A TPU"
+  - file: rip-wheel-curves.png
+    alt: "Chart of pull force against height for three runs of the printed magnetic wheel, peaking between 379 and 389 N just above the plate and falling as the wheel lifts away"
+    caption: "Force curves from this wheel test: three runs, with peaks of 379, 387 and 389 N. The shaded part is where the wheel is still pressed on the plate."
   - file: rip-wheel-test.jpg
     alt: "Magnetic wheel prototype mounted in a tensile testing machine above a steel plate"
     caption: "Verifying adhesion force for final curvature and magnet geometry design"
+  - file: rip-jig-curves.png
+    alt: "Chart of pull force against distance for three magnet arrays: flat peaks at 404 N, 6.25 inch curve at 276 N and 4.5 inch curve at 208 N"
+    caption: "Force curves from the magnet jig, three runs each. Bending the array to a wheel's curve lowers the peak pull: 404 N flat, 276 N on a 6.25 in curve and 208 N on a 4.5 in curve."
   - file: rip-wheel-force-model.png
     alt: "Measured wheel pull-off force after the peak compared with fitted exponential and lumped reluctance models, with residuals"
     caption: "Wheel pull-off force vs. distance after the force peak: measured data with fitted exponential and lumped reluctance models"

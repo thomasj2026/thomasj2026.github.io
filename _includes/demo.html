@@ -1,0 +1,6 @@
+{% comment %}One live demo with its text, controls and note. key: its name in _data/demos.yml. h: heading tag.{% endcomment %}{% assign base_path = site.baseurl %}{% assign d = site.data.demos[include.key] %}  <div class="demo" data-demo="{{ include.key }}" role="group" aria-label="Interactive demo: {{ d.name }}"><div class="demo-main">
+    {% capture still %}/images/stills/{{ include.key }}.jpg{% endcapture %}{% assign has_still = site.static_files | where: "path", still | first %}<div class="demo-view">{% if has_still %}<img src="{{ base_path }}{{ still }}" alt="{{ d.alt }}">{% endif %}</div>
+    <div class="demo-side"><div><{{ include.h }}>{{ d.name | default: page.title }}</{{ include.h }}><p class="lead">{{ d.line | default: page.excerpt }}</p></div><p>{{ d.hint }}</p><div class="demo-controls"><noscript>The live demo needs JavaScript.</noscript></div></div></div>
+    <div class="demo-readouts"></div>
+  </div>
+  <p class="demo-note">{{ d.note }}</p>

@@ -34,7 +34,7 @@ The text on the home page opening scene is in `_pages/home.html`. The scene foll
 
 1. Copy a file in `_portfolio/`, for example `portfolio-8.md`, and give it a new number.
 2. Change the title, excerpt, role, dates, tech, date and gallery. Photos go in `images/portfolio/`. `teaser` is the photo used when a project has no demo.
-3. Projects are sorted by `date`, newest first. Add `top: 1`, `top: 2` and so on to pin a project ahead of the rest. On the Projects and Research pages the heading comes from `role: "Role · Organization"`, and the line below it from the organization, an optional `school:` and `dates:`. No other file needs a change.
+3. Projects are sorted by `date`, newest first. Add `top: 1`, `top: 2` and so on to pin a project ahead of the rest. On the Projects and Research pages the heading comes from `role: "Role · Organization"`, and the line below it from the organization, an optional `school:` and `dates:`. No other file needs a change. Add `same_role: true` to list a project under the one before it without repeating the role, and `also: <demo key>` to show a second demo lower on the page.
 
 A project without a `demo:` line shows its teaser photo instead of a demo. It is listed under Projects but not on the home page.
 
