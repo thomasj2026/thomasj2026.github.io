@@ -1,6 +1,6 @@
 ---
 title: "Graduate Research Assistant — Lamp Lighter Lab"
-excerpt: "Concurrent optimization of robotic hardware and control for bipedal and quadrupedal robots, supervised by Steve Heim."
+excerpt: "Using hardware, control and reinforcement learning to study how animals of different sizes hop with their tails, supervised by Steve Heim."
 demo: hopper
 collection: research
 role: "Graduate Research Assistant · Lamp Lighter Lab"
@@ -16,15 +16,25 @@ header:
   teaser: portfolio/lamp-lighter-lab-teaser.png
 ---
 
-I work on optimizing the hardware and control of two- and four-legged robots at the same time, supervised by Steve Heim.
+I use hardware, control and reinforcement learning to study how animals move with their tails, and how that changes with the size and shape of the body and tail. I work on two- and four-legged robots, supervised by Steve Heim.
 
-## Why design both together
+## Why the body, tail and controller go together
 
-A robot's legs and its controller depend on each other. In the demo above, a stiffer leg needs a steeper landing angle to stay up, so the best controller for one leg makes another fall. Choosing the hardware first and tuning the controller afterwards can miss pairs that work well. Concurrent optimization searches over both at once.
+A red kangaroo's tail is about three quarters as long as its head and body. A kangaroo rat's is about one and a half times as long. In the demo above, with one controller for every robot, smaller bodies need longer tails to keep hopping.
 
-## Where a tail helps
+The controller matters just as much. I tested 72 pairs of body size and tail length in simulation:
 
-When the leg swings forward in the air, the body tips back. A tail swinging the other way keeps the body level, but it adds weight. That trade is one more reason to design hardware and control together.
+- **One controller for all of them:** 22 pairs met the hopping target.
+- **A controller tuned to each one:** 47 pairs met it. The largest bodies still missed because they overworked the motors.
+
+Designing the body first and the controller afterwards would rule out many designs that work. Concurrent optimization searches over both together.
+
+## How the robot works
+
+- **Legs:** both legs push off together, like a kangaroo's. The controller makes each leg act as a spring, and places the feet to hold the speed.
+- **Tail, up and down:** this joint counters the swing of the legs and keeps the body level.
+- **Tail, side to side:** this joint would turn the body in the air, as kangaroo rats do when they leap away from predators.
+- **Simulation:** I wrote the model and controller in Python with MuJoCo. The demo runs the same model in your browser.
 
 ## Slip and Slide
 

@@ -60,12 +60,12 @@ climber:
   note: "An illustration on a made-up ship, with the robot modeled from photos. Magnet pull follows a fit to the measured wheel data below. Friction of 0.5 and equal wheel loads are assumed, and the number of magnets and the field lines are illustrative. The mapping and route planning run live on this page and are simplified, not the robot's own software."
   alt: "Three-wheeled robot with black rings, red wiring and a spinning LiDAR steering around yellow fittings on the side of a ship in dry dock, beside the map it is building"
 hopper:
-  name: "Legs that suit their controller"
-  line: "Designing a legged robot's hardware and its controller together instead of one after the other."
-  go: "Make it run"
-  hint: "Pick a leg stiffness and a landing angle, then see how long it keeps running. The yellow band marks the pairs that work. Hold the tail still to see the body rock."
-  note: "A textbook spring-leg running model (1 m leg, 80 kg body, 5 m/s start) at 70% speed, included to explain the idea. The robot and its tail are illustrations. It is not the lab's code, robot or results."
-  alt: "One-legged hopping robot with a red coil spring and a weighted tail on a lab track, beside a map of stable designs"
+  name: "A tail that suits its body"
+  line: "A two-legged hopping robot with a two-axis tail, running on my own controller in a MuJoCo simulation."
+  go: "Make it hop"
+  hint: "Pick a body size and a tail length on the map. Shrink the body or cut the tail and it falls. Then switch the controller to Tuned to this body and watch more of the map turn yellow."
+  note: "Runs my simulation of a robot with 30 cm legs at half speed, drawn larger. It moves as if on a rail, so sideways turning is estimated, not simulated. Each square is a 30-second run with a 20° sideways swing. The robot's look is an illustration, and animal tail lengths are approximate."
+  alt: "Two-legged hopping robot with red coil springs and a weighted tail on a lab track, beside a map of body sizes and tail lengths"
 attitude:
   name: "Quadrotor flight with Vicon and IMU"
   line: "State estimation and control for quadrotors at Cornell's GeoDesiC Lab."
