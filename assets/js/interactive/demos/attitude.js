@@ -36,7 +36,7 @@ export default async function (root) {
   const room = arena({ size: 12, height: 3.7, ring: 4.2 }); s.scene.add(room);
   const pale = new THREE.MeshBasicMaterial({ color: C.foam, transparent: true, opacity: .17, depthWrite: false });
   let T0; const make = (color, name, truth) => {
-    const g = new THREE.Group(), q = quad(color, { frame: 'carbon' }), tag = label(name, color, .15); q.scale.setScalar(1.2); g.add(q, tag); q.spin(.01);
+    const g = new THREE.Group(), q = quad(color), tag = label(name, color, .15); q.scale.setScalar(1.2); g.add(q, tag); q.spin(.01);
     let o = null; if (!truth) { o = new THREE.Group(); const m = ghost(T0, pale); m.scale.setScalar(1.2); o.add(m); g.add(o); } else T0 = q;
     s.scene.add(g); return { g, q, o, tag };
   };

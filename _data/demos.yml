@@ -11,8 +11,8 @@ swarm:
   name: "Drone swarm with one GPS"
   line: "Four drones work out where they are from each other when only one has GPS and messages arrive late."
   hint: "Red drones show where each one believes it is. Turn up the radio delay, then switch from Ignore to Replay or Transport. All four strategies run on the same messages, so you can compare their errors below the view."
-  note: "This demo uses a simplified position and velocity filter with assumed sensor noise, so its errors are not the project's results. The simplified filter is linear, which makes Replay and Transport match exactly. The results below come from the full invariant filter on SE₂(3). The drones are Crazyflies, as in the project's simulation, drawn much larger than real in a made-up flight room. The Crazyflie mesh is by whoenig and MuJoCo Menagerie contributors, under the MIT licence."
-  alt: "Four Crazyflie quadrotors flying inside a safety net, with message pulses travelling between them"
+  note: "This demo uses a simplified position and velocity filter with assumed sensor noise, so its errors are not the project's results. The simplified filter is linear, which makes Replay and Transport match exactly. The results below come from the full invariant filter on SE₂(3). The drones are modeled by eye from a photo of a carbon-fibre quadrotor with motion-capture markers, with propellers added, and fly in a made-up room. The project's own simulation used Crazyflies."
+  alt: "Four carbon-fibre quadrotors with grey tracking markers flying inside a safety net, with message pulses travelling between them"
   repo: InEKF-for-Drone-Swarms
 follow:
   name: "A car that drives to see better"
@@ -36,15 +36,15 @@ wheel:
 curtain:
   name: "Reticle-handling robot arm"
   line: "Bringing an ASML-donated robot back into service, with ROS 2 control and a safety light curtain."
-  hint: "Drag the person toward the robot, or press Walk in. Crossing the curtain stops the arm. Move the curtain too close and a hand gets there first. Drag anywhere else to look around."
-  note: "Illustrates the ISO 13855 distance formula: 1.6 m/s walking speed times the stopping time, plus 0.85 m for an outstretched arm. The 0.5 s stopping time is chosen because it gives the project's 1.65 m. It is not a measurement of the real robot. The arm, table, rack and stands are modeled from the project photos with estimated sizes. The gripper, reticle, sensor bars, beam heights and arm motion are made up for this page."
-  alt: "3D lab cell with a white SCARA arm on an optical table behind red light-curtain beams, and a person in a lab coat reaching toward it"
+  hint: "Drag the humanoid toward the robot arm, or press Walk in. Crossing the curtain stops the arm. Move the curtain too close and its hand gets there first. Drag anywhere else to look around."
+  note: "Illustrates the ISO 13855 distance formula: 1.6 m/s walking speed times the stopping time, plus 0.85 m for an outstretched arm. The 0.5 s stopping time is chosen because it gives the project's 1.65 m. It is not a measurement of the real robot. The arm, table, rack and stands are modeled from the project photos with estimated sizes. The gripper, reticle, sensor bars, beam heights and arm motion are made up for this page. The humanoid stands in for a person, since the standard is written for people. It is Apptronik's Apollo from MuJoCo Menagerie (Apache 2.0), with simplified meshes and a drawn walk, and it was not part of the project."
+  alt: "3D lab cell with a white SCARA arm on an optical table behind red light-curtain beams, and a white humanoid robot reaching toward it"
 climber:
   name: "Magnetic climbing robot"
   line: "A 50 lb robot that climbs steel structures to inspect them, held on by magnets."
-  hint: "The robot drives along a ship's hull and marks what its camera has covered. Move it from the deck to the side shell and the flat bottom, then widen the gap under the magnets until it lets go. The dot on the chart has to stay above the dashed line. Yellow rings mark weld cracks and red rings mark corrosion."
-  note: "An illustration on a generic ship. The hull, the cracks and the corrosion are made up for this page, and none of it is inspection data. Magnet pull follows the exponential fit to the measured wheel data shown below. The friction value of 0.5 and three equally loaded wheels are assumptions, and tipping is ignored. The gap is drawn larger than real. The robot was modelled by eye from the photo, and the ship is not to scale."
-  alt: "Three-wheeled robot with black rings and red wiring climbing the side of a ship in dry dock"
+  hint: "The robot drives along a ship's hull and marks what its camera has covered. Move it from the deck to the side shell and the flat bottom, then widen the gap under the magnets until it lets go. The dot on the chart has to stay above the dashed line. Yellow rings mark weld cracks and red rings mark corrosion. The spinning LiDAR builds the SLAM map as it drives, and you can switch the main view to it."
+  note: "An illustration on a generic ship. The hull, the cracks and the corrosion are made up for this page, and none of it is inspection data. Magnet pull follows the exponential fit to the measured wheel data shown below. The friction value of 0.5 and three equally loaded wheels are assumptions, and tipping is ignored. The gap is drawn larger than real. The robot was modelled by eye from the photo, and the ship is not to scale. The LiDAR and SLAM were added for this page and are simulated, not data from the real robot. The SLAM is real code running in your browser: it matches each noisy scan to its own map. The wheel error it corrects is assumed, mostly 3% scale and a 4% downhill creep."
+  alt: "Three-wheeled robot with black rings, red wiring and a spinning LiDAR climbing the side of a ship in dry dock, beside the map it is building"
 hopper:
   name: "Legs that suit their controller"
   line: "Designing a legged robot's hardware and its control together instead of one after the other."
@@ -55,7 +55,7 @@ attitude:
   name: "Which way is the quadrotor tilted?"
   line: "State estimation and control for quadrotors at Cornell's GeoDesiC Lab."
   hint: "The filter corrects its gyro with gravity and a compass. The faint outline is the real drone. Tap a drone to shove it, or turn the compass off and watch the heading drift while the tilt stays right."
-  note: "A textbook complementary filter, included to explain the problem. It is not the lab's code or results. The simulated gyro has an assumed limit of 250°/s, so a hard shove throws the estimate off for a moment. The drone and the room are generic models made for this page."
+  note: "A textbook complementary filter, included to explain the problem. It is not the lab's code or results. The simulated gyro has an assumed limit of 250°/s, so a hard shove throws the estimate off for a moment. The drone is modeled by eye from a photo of a carbon-fibre quadrotor, with propellers added, and the room is made up."
   alt: "Three carbon-fibre quadrotors side by side: a filter's estimate, the real drone, and a gyro-only estimate"
 manta:
   name: "Soft robotic manta ray"

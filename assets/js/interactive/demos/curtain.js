@@ -6,7 +6,7 @@ const K = 1.6, REACH = .85, BEAMS = [.3, .7, 1.1], ZB = -1.18, ZF = 1.3, XL = -1
 export const need = T => K * T + REACH;
 export default async function (root) {
   const s = stage3d(root, { dist: 5.9, az: 1.12, el: .33, target: [.62, .62, .2], min: 2.4, max: 9, fov: 36, bg: '#0a141c' }), ui = controls(root), narrow = () => s.view.clientWidth < 560; if (narrow()) { s.o.dist = 7; s.o.target.set(.5, .8, .2); }
-  const { scara, cell, stand, visitor, decal, TOP } = await import('../models/scara.js'), R = scara(), P = visitor(REACH), room = cell(); s.scene.add(room, R, P);
+  const [{ scara, cell, stand, decal, TOP }, { humanoid }] = await Promise.all([import('../models/scara.js'), import('../models/humanoid.js')]), R = scara(), P = await humanoid(REACH), room = cell(); s.scene.add(room, R, P);
   s.scene.environmentIntensity = .6; for (const l of s.scene.children) if (l.isDirectionalLight) l.intensity *= l.castShadow ? .62 : .3; const lamp = new THREE.PointLight('#fff1d8', 5, 7, 1.8); lamp.position.set(.3, 2.9, 1.2); s.scene.add(lamp);
   let S = 1.65, T = .5, px = narrow() ? 2.3 : 2.85, goal = null, off = 0, trip = false, ts = 0, brake = 1, ph = .6, hit = '', done = false, dragged = false, drag = false, gait = 0, amt = 0, last = px;
   const reset = () => { px = narrow() ? Math.max(2.3, S + .4) : Math.max(2.85, S + .6); last = px; goal = null; trip = done = false; brake = 1; hit = ''; };
@@ -35,7 +35,7 @@ export default async function (root) {
   const place = (e, x, y, z) => { v3.set(x, y, z).project(s.cam); const w = s.view.clientWidth, h = s.view.clientHeight, a = e.offsetWidth, b = e.offsetHeight, X = clamp((v3.x + 1) / 2 * w - a / 2, 6, w - a - 6), Y = clamp((1 - v3.y) / 2 * h - b, 6, h - b - 40); e.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; return [X, Y, a, b]; }, clash = (a, b) => a[0] < b[0] + b[2] + 4 && b[0] < a[0] + a[2] + 4 && a[1] < b[1] + b[3] + 3 && b[1] < a[1] + a[3] + 3;
   let keyText = ''; const legend = () => { const t = `${REACH} m reach|${(K * T).toFixed(2)} m walked in ${T.toFixed(2)} s`; if (t === keyText) return; keyText = t; key.replaceChildren(...t.split('|').map((w, i) => { const d = document.createElement('span'), b = document.createElement('i'); b.style.cssText = `display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:2px;background:${i ? C.sun : '#c3d2d6'}`; d.append(b, w); return d; })); };
 
-  // Drag the visitor along the floor; everything else orbits the camera.
+  // Drag the humanoid along the floor; everything else orbits the camera.
   const grabber = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.8, .7).translate(-.3, .9, 0), new THREE.MeshBasicMaterial({ visible: false })); P.add(grabber); const gp = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hitp = new THREE.Vector3(), along = e => s.ray(e).ray.intersectPlane(gp, hitp) ? hitp.x : null, over = e => s.ray(e).intersectObject(grabber).length > 0;
   s.grab = e => { if (!over(e)) return false; const x = along(e); if (x == null) return false; drag = dragged = true; off = px - x; goal = px; hit = done ? '' : hit; s.cv.setPointerCapture(e.pointerId); return true; };
   s.cv.addEventListener('touchstart', e => { if (drag) e.preventDefault(); }, { passive: false });
@@ -43,7 +43,7 @@ export default async function (root) {
   ['pointerup', 'pointercancel'].forEach(k => s.cv.addEventListener(k, () => { if (drag) { drag = false; goal = null; } }));
 
   const step = dt => {
-    const was = px; if (goal != null) px = goal < px ? Math.max(goal, px - K * dt) : Math.min(goal, px + 3 * dt); // nobody walks in faster than the standard's 1.6 m/s
+    const was = px; if (goal != null) px = goal < px ? Math.max(goal, px - K * dt) : Math.min(goal, px + 3 * dt); // it never walks in faster than the standard's 1.6 m/s
     if (px < S && !trip) { trip = true; ts = was > S ? (S - px) / K : 0; } else if (trip) ts += dt;
     if (px > S + .05 && trip) { trip = done = false; hit = ''; }
     brake = trip ? clamp(1 - ts / T, 0, 1) : Math.min(1, brake + dt * 1.5);

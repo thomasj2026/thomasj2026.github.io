@@ -61,6 +61,10 @@ export function climber() {
   }
   // Printed housing over the gearboxes, with its four posts
   k.add(black, rbox(.12, .022, .3, .004), [.3, Y + .176, 0]); k.add(black, rbox(.12, .07, .13, .006), [.3, Y + .215, -.06]); for (const x of [-.052, .052]) for (const z of [-.12, 0]) k.add(black, rbox(.022, .055, .024, .003), [.3 + x, Y + .272, z]); k.add(black, rbox(.02, .12, .28, .003), [.24, Y + .11, 0]);
+  // Spinning LiDAR on the housing's four posts. g.lidar is its optical centre.
+  const L0 = [.3, Y + .305, -.06], lk = kit(); k.add(black, rbox(.135, .012, .15, .003), L0); for (const x of [-.052, .052]) for (const z of [-.06, .06]) k.add(steel, cyl(.0055, .006, 10), [L0[0] + x, L0[1] + .009, L0[2] + z]); k.add(alu, cyl(.056, .026, 40), [L0[0], L0[1] + .019, L0[2]]); k.add(black, cyl(.007, .05, 10), [L0[0] - .06, L0[1] + .018, L0[2] - .03], [0, 0, Q]);
+  lk.add(look.plastic('#0b0d10', { roughness: .08, clearcoat: 1 }), cyl(.0545, .044, 48), [0, 0, 0]); lk.add(alu, cyl(.057, .02, 48), [0, .032, 0]); for (let i = 0; i < 16; i++) lk.add(alu, rbox(.004, .018, .006, .001, 1), [Math.cos(i / 8 * 2 * Q) * .0575, .032, Math.sin(i / 8 * 2 * Q) * .0575], [0, -i / 8 * 2 * Q, 0]); lk.add(new THREE.MeshStandardMaterial({ color: C.mint, emissive: C.mint, emissiveIntensity: .8 }), rbox(.003, .026, .02, .001, 1), [.054, 0, 0]);
+  g.lidar = lk.into(new THREE.Group()); g.lidar.position.set(L0[0], L0[1] + .055, L0[2]); g.add(g.lidar);
   // Ribbed rings: a big pair for the electronics tube, a smaller pair ahead of it on the caster side.
   const lathe = (r0, r1, w, n) => { const p = [[r0, -w / 2], [r1 - .004, -w / 2], [r1, -w / 2 + .004]]; for (let i = 1; i < n; i++) { const y = -w / 2 + w * i / n; p.push([r1, y - .009], [r1 - .011, y - .006], [r1 - .011, y + .006], [r1, y + .009]); } p.push([r1, w / 2 - .004], [r1 - .004, w / 2], [r0 + .006, w / 2], [r0, w / 2 - .006], [r0 + .008, w * .3], [r0 + .008, -w * .3], [r0, -w / 2]); return new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), 72); };
   const bx = .04, by = Y + .335, R1 = .19, lx = -.27, ly = Y + .185, R2 = .142;

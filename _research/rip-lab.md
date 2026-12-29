@@ -8,6 +8,9 @@ dates: "May 2024 – Jul 2026"
 gallery:
   - file: climbing-robot.jpg
     alt: "Magnetic-adhesion infrastructure inspection robot"
+  - file: rip-test-rig.jpg
+    alt: "Climbing robot held to a blue steel door by its magnets, with four soft kettlebells resting on its frame"
+    caption: "Holding on to a steel door with 22 lb of extra weight on the robot"
   - file: rip-caster-wheel.jpg
     alt: "Swing-arm caster with a blue-taped magnetic wheel mounted under the robot frame"
     caption: "Magnetic wheel on a swing-arm caster mounted to the robot frame"
@@ -20,9 +23,6 @@ gallery:
   - file: rip-wheel-force-model.png
     alt: "Measured wheel pull-off force after the peak compared with fitted exponential and lumped reluctance models, with residuals"
     caption: "Wheel pull-off force vs. distance after the force peak: measured data with fitted exponential and lumped reluctance models"
-  - file: rip-test-rig.jpg
-    alt: "Wall-mounted test rig with kettlebells on an aluminum frame, motors, a motor driver board, and wiring"
-    caption: "Wall-mounted test rig with additional load of 22lbs on the robot"
   - file: rip-port-enclosure-cad.png
     alt: "Onshape CAD render of designed PORT electronics enclosure with custom strain relief wire design"
     caption: "Onshape CAD render of designed PORT electronics enclosure with custom strain relief wire design"
@@ -44,6 +44,9 @@ Designed and developed a 50-lb robot that inspects and climbs steel surfaces usi
 ## How it holds on
 
 The magnets only have to press the wheels against the steel. On a wall, friction from that pressure carries the weight. On a ceiling, the magnets carry it directly. The pull drops quickly as the gap to the steel grows, as the pull-off test below shows, so magnet geometry matters.
+
+![Climbing robot held to a blue steel door by its magnets, with four soft kettlebells resting on its frame]({{ site.baseurl }}/images/portfolio/rip-test-rig.jpg)
+*Load test: the robot holding on to a steel door with 22 lb of extra weight.*
 
 ## What I did
 
