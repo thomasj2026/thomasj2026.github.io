@@ -12,11 +12,11 @@ redirect_from:
 
 # About me
 
-I am from Oahu, Hawaii and a current Master's student in Mechanical Engineering at Cornell University, where I study Robotics and Controls. Throughout my undergraduate studies and research experiences, I have developed an interest in path planning and control theory, specifically in areas such as optimal and model predictive control, reinforcement learning, and trajectory optimization, particularly for autonomous robots. 
+I am a mechanical engineering master's student at Cornell University, from Oʻahu, Hawaiʻi. I study robotics and controls, and I am most interested in planning and control for autonomous robots: optimal and model predictive control, reinforcement learning, and trajectory optimization.
 
-At Cornell, I work under Steve Heim in the [LampLighter Lab](https://lamplighterlab.mae.cornell.edu/) and use robotics and machine learning to study how animals learn to move, and study biology to design better robots and algorithms. Additionally, I work in the [GeoDesiC Lab](https://geodesic.mae.cornell.edu/) on state estimation and control for quadrotors, supervised by Jake Welde.
+At Cornell, I work with Steve Heim in the [Lamp Lighter Lab](https://lamplighterlab.mae.cornell.edu/), which uses robotics and machine learning to study how animals learn to move, and biology to design better robots. I also work on state estimation and control for quadrotors with Jake Welde in the [GeoDesiC Lab](https://geodesic.mae.cornell.edu/).
 
-Before Cornell, I graduated **Summa Cum Laude** from the University of Hawai'i at Mānoa with a B.S. in Mechanical Engineering, where I was fortunate to learn and be supervised by Dr. A. Zachary Trimble in the [RIP Lab](https://rip.eng.hawaii.edu/), working on an autonomous infrastructure inspection robot and an unmanned surface vessel, where I learned about design philosophy, low-level control in ROS 2, and sensor fusion for robust localization in dynamic and GPS-denied environments. I was also active in organizations such as Pi Tau Sigma Honor Society, American Society of Mechanical Engineers (ASME), and Institute of Electrical and Electronics Engineers (IEEE).
+Before Cornell, I graduated **Summa Cum Laude** from the University of Hawaiʻi at Mānoa with a B.S. in Mechanical Engineering. There I worked with Dr. A. Zachary Trimble in the [RIP Lab](https://rip.eng.hawaii.edu/) on an infrastructure inspection robot and an unmanned surface vessel, learning mechanical design, low-level control in ROS 2, and sensor fusion for localization without GPS. I was also active in the Pi Tau Sigma Honor Society, ASME and IEEE.
 
 </div>
 <img src="{{ site.baseurl }}/images/headshot.jpg" alt="Thomas Istvan">
@@ -144,7 +144,7 @@ May 2024 – May 2025
 
 <div class="body" markdown="1">
 
-Places I have been to throughout my life. [Open the globe and photos]({{ site.baseurl }}/travel/)
+Places I have been. [Open the globe and photos]({{ site.baseurl }}/travel/)
 
 <div class="duo">
 <figure><img src="{{ site.baseurl }}/images/travel/oahu/oahu-hike.jpg" alt="Hike overlooking the coast, Oahu" loading="lazy"><figcaption>Hike overlooking the coast, Oahu</figcaption></figure>

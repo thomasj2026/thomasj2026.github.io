@@ -1,6 +1,6 @@
 ---
 title: "Quadrotor State Estimation and Control — GeoDesiC Lab"
-excerpt: "State estimation and control for quadrotors, supervised by Jake Welde."
+excerpt: "State estimation and control for quadrotors at Cornell, supervised by Jake Welde."
 section: experience
 demo: attitude
 collection: research
@@ -17,14 +17,13 @@ header:
   teaser: portfolio/geodesic-logo.png
 ---
 
-Working in Cornell's [GeoDesiC Lab](https://geodesic.mae.cornell.edu/) on state estimation and control for quadrotors, supervised by Jake Welde.
+I work on state estimation and control for quadrotors in Cornell's [GeoDesiC Lab](https://geodesic.mae.cornell.edu/), supervised by Jake Welde.
 
-## The problem in the demo
+## The problem
 
-A quadrotor can only push along its own up direction, so to follow a path it has to tilt, and to tilt correctly it has to know where it is and which way it points.
+A quadrotor can only push along its own up direction. To follow a path it has to tilt, and to tilt correctly it has to know where it is and which way it points.
 
-* **IMU on board:** an accelerometer and gyro report hundreds of times a second. Adding up their readings gives position and tilt, but the errors add up too, and the estimate drifts away in seconds.
-* **Vicon cameras:** cameras around the room locate reflective markers on the drone to about a millimeter. They are slower, they lose the drone when something blocks the view, and they sometimes mix up two markers.
-* **Both together:** a filter predicts with the IMU and corrects with the cameras. It estimates the IMU's own errors, ignores camera frames that cannot be right, and carries the drone through short gaps.
-* **Control:** the controller compares the estimate with the path, works out the push it needs, and tilts the drone to point its thrust that way.
-
+* **IMU:** an accelerometer and gyro report hundreds of times a second, but their small errors add up and the estimate drifts away in seconds
+* **Vicon cameras:** cameras around the room locate markers on the drone to about a millimeter, but they are slower and can lose sight of it
+* **Fusing both:** a filter predicts with the IMU, corrects with the cameras, rejects bad frames and carries the drone through short gaps
+* **Control:** the controller compares the estimate with the path and tilts the drone to point its thrust the right way

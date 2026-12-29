@@ -52,20 +52,25 @@ header:
   teaser: portfolio/dinekf-fig1.png
 ---
 
-Characterized a distributed invariant extended Kalman filter (DInEKF) on SE₂(3) against a conventional distributed error-state EKF for four quadrotors that localize cooperatively when only one of them has GPS. Tested both filters under sensor noise, communication delay, jitter, and packet loss.
+I tested a distributed invariant extended Kalman filter (DInEKF) that lets four quadrotors find their positions together when only one has GPS, and compared it with a conventional distributed EKF (DEKF) under sensor noise, communication delay, jitter and packet loss.
 
-* Simulated four Crazyflie quadrotors in PyBullet with IMU, RTK GPS (anchor only), UWB range, and camera bearing models, and a network with delay, jitter, packet loss, and FIFO ordering
-* Fused neighbor estimates with weighted split covariance intersection, keeping two 9×9 covariances per drone instead of a centralized 36×36 matrix
-* Compared four delay strategies: at 500 ms, Replay and Transport kept follower RMSE at 3.3 and 3.5 cm versus 1.34 m when delay was ignored, and Transport was 3.8× faster per message than Replay at 200 ms
-* The DInEKF never diverged in 720 trials and settled within 2.6 s, while the DEKF diverged in 42.9% of trials and failed at every initial heading error of 150° and above
-* In closed-loop formation flight at 200 ms delay, Transport cut formation error from 20.0 cm (delay ignored) to 4.6 cm, against 3.0 cm with ground truth
+## Results
+
+* **Never diverged:** the DInEKF held in all 720 trials and settled within 2.6 s. The DEKF diverged in 42.9% of trials and failed at every initial heading error of 150° and above
+* **Accurate with late messages:** at 500 ms of delay, Replay and Transport kept follower error at 3.3 and 3.5 cm, against 1.34 m when delay was ignored
+* **Cheaper to run:** Transport was 3.8× faster per message than Replay at 200 ms of delay
+* **Tighter formation flight:** at 200 ms of delay, Transport cut formation error from 20.0 to 4.6 cm, against 3.0 cm with ground truth
+
+## What I built
+
+* **Simulation:** four Crazyflie quadrotors in PyBullet with IMU, RTK GPS (one drone only), UWB range and camera bearing models, and a network with delay, jitter and packet loss
+* **Filter:** neighbor estimates fused with weighted split covariance intersection on SE₂(3), keeping two 9×9 covariances per drone instead of one central 36×36 matrix
 
 ## How it works
 
-Drone 0 has GPS. The others measure where their neighbors are relative to themselves and combine that with the position each neighbor sends by radio. That message describes the past by the time it arrives. The project compares four ways to handle it:
+Drone 0 has GPS. The others measure where their neighbors are relative to themselves and combine that with the position each neighbor sends by radio. By the time that message arrives, it describes the past. The project compares four ways to handle it:
 
 * **Ignore:** use the old position as if it were current
 * **Discard:** drop messages older than a set limit
-* **Replay:** go back to the time the message was sent, fuse it there, and rerun every later step
+* **Replay:** go back to when the message was sent, fuse it there, and rerun every later step
 * **Transport:** compute the correction at the send time and carry it forward in closed form, with no rerun
-

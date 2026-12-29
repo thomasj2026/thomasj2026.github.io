@@ -1,6 +1,6 @@
 // Pull-off test of a printed magnetic wheel. The rim is the ring on an elastic foundation from the ME 671 report,
 // EI/R^4 (u'''' + 2u'' + u) + k u = q, solved with 150 Fourier terms, with the load reversed: the hub is pulled up while the magnets hold
-// the contact patch flat on the plate. Forces are scaled to a lab test of an 85A wheel: three runs lowered at 1.5 mm/min onto a steel plate.
+// the contact patch flat on the plate. Forces are scaled to a lab test of a 95A TPU wheel: three runs lowered at 1.5 mm/min onto a steel plate.
 import { THREE, C, stage3d, loop, controls, clamp, lerp, still } from '../stage.js';
 import { tester } from '../models/tester.js';
 const E = 1.5e6, R = .06, b = .04, hs = .04, Ls = .045, AL = 14 * Math.PI / 180, MAG = .62, TERMS = 150, TAU = 2 * Math.PI, m = 13, AREA = b * R * 2 * AL;

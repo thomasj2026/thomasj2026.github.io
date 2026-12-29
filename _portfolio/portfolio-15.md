@@ -19,32 +19,30 @@ header:
   teaser: portfolio/vla-scene.jpg
 ---
 
-Part of my ASML internship was evaluating vision-language-action (VLA) policies for a UR5e. LIBERO is a simulation benchmark for robot policies that follow written instructions. It is wired to one arm, the 7-DOF Franka Panda. This framework runs its tasks with a 6-DOF arm, a UR5e by default, collects demonstrations for that arm, and evaluates VLA policies on it.
+LIBERO is a simulation benchmark for robot policies that follow written instructions, and it is wired to one arm, the 7-DOF Franka Panda. During my ASML internship I built a framework that runs its tasks on a 6-DOF UR5e, collects demonstrations for that arm, and evaluates vision-language-action (VLA) policies on it.
+
+## What I built
+
+* **Support for any 6-DOF arm:** the framework generates the robot classes LIBERO needs, so every task file loads with the new arm
+* **Matching start pose:** inverse kinematics puts the UR5e gripper at the Panda's home pose to within 0.02 mm
+* **Matching test layouts:** object, drawer and door positions from LIBERO's 50 fixed layouts per task are copied into the UR5e scene
+* **A working gripper:** the simulated Robotiq 2F-85 jammed half closed because its fingers hit each other, which I fixed with contact exclusions
+* **New demonstrations:** a scripted expert records UR5e demos in the same file layout as the Panda-only originals
+* **Policy serving:** the model runs in its own Python environment, or on another machine, and talks to the simulator over a websocket
 
 ## How it works
 
-A VLA policy gets two camera images, the robot's state and a sentence such as "put the bowl on the plate". It returns seven numbers: how far to move and turn the gripper, and whether to open or close it. Those numbers describe the gripper, not the joints, so the action format stays the same when the arm changes. What changes is reach, wrist motion and how the arm looks to the cameras.
+A VLA policy receives two camera images, the robot's state and a sentence such as "put the bowl on the plate". It returns seven numbers: how far to move and turn the gripper, and whether to open or close it. Those numbers describe the gripper, not the joints, so the action format stays the same when the arm changes.
 
-## What had to be fixed for a new arm
-
-* **Robot classes:** LIBERO only knows the Panda, so the framework generates the classes for any 6-DOF arm and every task file loads with it
-* **Start pose:** inverse kinematics puts the UR5e gripper at the Panda's home pose, within 0.02 mm
-* **Test layouts:** the 50 fixed layouts per task are saved as Panda states, so object, drawer and door positions are copied into the UR5e scene
-* **Gripper:** the simulated Robotiq 2F-85 jammed half closed because its fingers hit each other, which contact exclusions fix
-* **Demonstrations:** the LIBERO demos are Panda only, so a scripted expert records new ones in the same file layout
-
-## Plugging in a policy
-
-The model runs in its own Python environment, or on another machine, and talks to the simulator over a websocket. The client uses the openpi message format by default. Any other model needs one function that takes an observation and returns an action or a chunk of actions.
-
-For SmolVLA, the route is to collect UR5e demos, convert them to a LeRobot dataset, fine-tune in a cloud GPU notebook that can resume from its last checkpoint, then serve the checkpoint back to the simulator.
+For SmolVLA, the route is to collect UR5e demos, convert them to a LeRobot dataset, fine-tune on a cloud GPU, and serve the checkpoint back to the simulator.
 
 ## Scripted expert results
 
-The scripted expert succeeded in 23 of 50 episodes on LIBERO Spatial, 9 of 50 on Object and 4 of 24 on Goal. It checks what the arm can reach and generates training data. It is not a learned policy, and there are no VLA success rates here.
+The scripted expert checks what the arm can reach and generates training data. It is not a learned policy, and there are no VLA success rates here.
 
-* Two Spatial tasks worked every time. Bowls in or on the cabinet never did
-* Tall, light bottles and cans tip over during the approach, because the gripper has only a few millimeters of clearance around them
-* Only successful runs are saved as demos, so a low rate means more attempts, not bad data
+* **Success rate:** 23 of 50 episodes on LIBERO Spatial, 9 of 50 on Object and 4 of 24 on Goal
+* **What worked:** two Spatial tasks succeeded every time
+* **What did not:** bowls in or on the cabinet never succeeded, and tall, light bottles tipped over because the gripper has only a few millimeters of clearance
+* **Effect on training data:** only successful runs are saved, so a low rate means more attempts, not bad data
 
 The other half of the internship was bringing a [reticle-handling robot arm]({{ site.baseurl }}/portfolio/portfolio-5/) back into service.

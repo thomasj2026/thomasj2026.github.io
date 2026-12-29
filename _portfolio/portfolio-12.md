@@ -33,15 +33,14 @@ header:
   teaser: portfolio/al5a-arm-3d.png
 ---
 
-Programmed a [Lynxmotion AL5A](https://wiki.lynxmotion.com/info/wiki/lynxmotion/view/ses-v1/ses-v1-robots/ses-v1-arms/al5a-arm-rev-2-1/) 4-DOF robot arm (base, shoulder, elbow, wrist, plus a gripper) on an Arduino to pick up two blocks and place them at a drop-off location.
-
-## How it works
-
-The program gives the wrist a target position. The base angle comes straight from x and y. The shoulder, elbow and wrist then form a triangle with two known sides, 93 mm and 107 mm, so the shoulder and elbow angles have an exact solution. The wrist servo cancels the other two angles so the gripper keeps its pitch.
+I programmed a [Lynxmotion AL5A](https://wiki.lynxmotion.com/info/wiki/lynxmotion/view/ses-v1/ses-v1-robots/ses-v1-arms/al5a-arm-rev-2-1/) 4-DOF robot arm on an Arduino to pick up two blocks and place them at a drop-off point.
 
 ## What I did
 
-* Derived closed-form inverse kinematics that map a target wrist position (x, y, z) to base, shoulder, and elbow angles, with the wrist servo set from the shoulder and elbow angles to hold the gripper's pitch constant
-* Moved the gripper along straight Cartesian lines by interpolating each move into 200 IK steps, giving smooth, constant-speed motion between the pick and place points
-* Analyzed the arm's workspace, manipulability, and Jacobian velocity and force behavior along the programmed path
+* **Inverse kinematics:** derived a closed-form solution from wrist position to base, shoulder and elbow angles, with the wrist servo holding the gripper's pitch constant
+* **Trajectory control:** split each straight-line move into 200 inverse-kinematics steps for smooth, constant-speed motion
+* **Analysis:** mapped the arm's workspace, manipulability, and Jacobian velocity and force behavior along the programmed path
 
+## How it works
+
+The program gives the wrist a target position. The base angle comes straight from x and y. The shoulder, elbow and wrist then form a triangle with two known sides, 93 mm and 107 mm, so the joint angles have an exact solution.

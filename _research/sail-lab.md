@@ -1,6 +1,6 @@
 ---
 title: "Bio-Inspired Soft Robotic Manta Ray — SAIL Lab"
-excerpt: "Soft robotics manta ray, supervised by Tianlu Wang."
+excerpt: "A soft robotic manta ray with pneumatic silicone fins, supervised by Tianlu Wang."
 demo: manta
 collection: research
 role: "Soft Robotics Research Assistant · SAIL Lab"
@@ -37,19 +37,19 @@ header:
   teaser: portfolio/soft-fin.jpg
 ---
 
-I designed and iterated pectoral fin prototypes cast in Dragon Skin silicone from FDM-printed molds, then wrote the embedded software that drives their pneumatic actuation.
+I designed and built soft pectoral fins for a robotic manta ray, cast in silicone from 3D-printed molds, and wrote the embedded software that drives them with air.
 
-### How it works
+## What I did
 
-Each fin carries a soft actuator made of seven silicone cells on a flat strip. Raising the air pressure makes the cells swell and push against each other, which curls the fin down. Lowering it below the surrounding pressure lifts the fin slightly. Switching between the two makes the fin flap.
+* **Fin design:** iterated fin prototypes in Onshape and cast them in Dragon Skin silicone from FDM-printed molds
+* **Embedded control:** wrote Arduino C++ software that automates the servo-driven pneumatics, giving repeatable fin motion for lab testing
+* **Magnetic modeling:** built a Python tool that computes the 3D field of an N52 magnet at any point, validated to over 90% accuracy against a 3-axis magnetometer
 
-The air comes from two syringes in a 3D-printed frame. An Arduino Uno turns two servo motors, and gears turn that rotation into a straight push or pull on each plunger. Clear tubes carry the air to the fins.
+## How it works
+
+Each fin carries a soft actuator made of seven silicone cells on a flat strip. Raising the air pressure makes the cells swell and push against each other, which curls the fin down. Lowering it lifts the fin slightly. Switching between the two makes the fin flap.
+
+The air comes from two syringes. An Arduino Uno turns two servos, and gears turn that rotation into a straight push or pull on each plunger.
 
 ![Bench setup: the manta ray robot beside an Arduino Uno, a breadboard, a power supply and a red 3D-printed frame where two servo motors drive two syringes through gears]({{ site.baseurl }}/images/portfolio/sail-setup.jpg)
-*Bench setup: the robot, the Arduino and power supply, and the servo-driven syringes.*
-
-### What I did
-
-* Designed iterative pectoral fin prototypes in Onshape, fabricated as FDM-printed molds cast in Dragon Skin silicone rubber
-* Wrote embedded C++ control software on Arduino to automate PWM-driven pneumatic servo actuation, enabling repeatable fin motion for lab testing
-* Built a Python tool that analytically computes the 3D magnetic field of an N52 magnet at arbitrary points, validated to >90% accuracy against a 3-axis magnetometer
+*Bench setup: the robot, Arduino, power supply and servo-driven syringes.*

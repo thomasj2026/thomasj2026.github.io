@@ -22,11 +22,11 @@ gallery:
 
   - file: kanaloa-motor-mount-sketch.png
     alt: "Dimensioned Onshape sketch of the motor mount with a 30 degree angle"
-    caption: "Onshape sketch of the 30 degree stress cones for 1/4-20 bolts for water-tight sealing"
+    caption: "Motor mount sketch in Onshape, with 30° stress cones around the 1/4-20 bolts for a watertight seal"
 
   - file: kanaloa-enclosure.jpg
     alt: "Sealed sensor enclosure with antenna and cable gland"
-    caption: "Watertight fused-sensor localization enclosure"
+    caption: "Watertight enclosure for the GPS and IMU localization sensors"
 
   - file: kanaloa-enclosure-open.jpg
     alt: "Open enclosure showing the sensor board"
@@ -42,7 +42,7 @@ gallery:
 
   - file: kanaloa-sector-antenna.jpg
     alt: "Sector antenna mounted on a black tripod"
-    caption: "Sector antenna for field testing, configured the Ubiquiti Prism in our electronics box for land-to-boat communications"
+    caption: "Sector antenna for field testing, paired with the Ubiquiti Prism on board for land-to-boat communications"
 
   - file: kanaloa-pcb.png
     alt: "KiCad layout of the custom localization PCB"
@@ -50,7 +50,7 @@ gallery:
 
   - file: kanaloa-pcb-alt.png
     alt: "Alternate view of the custom localization PCB"
-    caption: "PCB layout, alternate view"
+    caption: "Custom PCB, second view"
 
   - file: kanaloa-ros-control.png
     alt: "ROS 2 motorcontrol node graph"
@@ -76,19 +76,20 @@ header:
   teaser: portfolio/kanaloa-usv.jpg
 ---
 
-Designed and built a 400-lb unmanned surface vessel with a self-righting hull, then wrote the software that let it navigate on its own for the RobotX competition.
+I led systems engineering on a 400 lb unmanned surface vessel for the RobotX competition, from its self-righting hull to the software that lets it navigate on its own.
 
-* Ran comparative FEA across hull composite layups (XPS foam core, 10oz fiberglass, marine-grade epoxy) to hit a factor of safety of 5 in 4-foot wave conditions
-* Integrated an aluminum plate into the bottom of the hull for passive cooling of onboard electronics
-* Modeled the vessel in URDF/XML and validated the C++ PID control and autonomy stack in Gazebo before on-water testing
-* Implemented an Extended Kalman Filter that fuses GPS, IMU, and wheel-encoder measurements with RTCM correction for centimeter-level real-time localization
-* Wrote low-level ROS2 drivers and hardware interfaces (I2C, UART, SPI, USB) to bring the vessel's sensors and electronics online
+## What I did
+
+* **Hull:** compared composite layups (XPS foam core, 10 oz fiberglass, marine-grade epoxy) with FEA to reach a factor of safety of 5 in 4-foot waves
+* **Localization:** implemented an Extended Kalman Filter that fuses GPS and IMU data with RTCM corrections for centimeter-level real-time positioning
+* **Control:** modeled the vessel in URDF and validated the C++ PID control and autonomy stack in Gazebo before on-water testing
+* **Drivers:** wrote low-level ROS 2 drivers and hardware interfaces (I2C, UART, SPI, USB) for the vessel's sensors and electronics
+* **Cooling:** built an aluminum plate into the bottom of the hull to cool the electronics passively
 
 ## How it works
 
-The hull is self-righting. Its heavy parts sit low, so when it rolls over, its weight pulls it back upright. It swings past upright a few times before it settles. You can try this in the demo above.
+**Self-righting:** the heavy parts sit low, so when the hull rolls over, its own weight pulls it back upright.
 
-Two thrusters sit side by side at the stern. Running them at different speeds turns the vessel. A ROS 2 node takes a velocity command and drives the port and starboard motor controllers.
+**Steering:** two thrusters sit side by side at the stern, and running them at different speeds turns the vessel. A ROS 2 node turns velocity commands into port and starboard motor commands.
 
-GPS and IMU data are fused through a local and a global EKF. In the demo above, the controller steers with a filter's estimate, not the true position. When GPS is lost, small errors add up and the vessel heads for the wrong place.
-
+**Localization:** GPS and IMU data are fused through a local and a global EKF. In the demo, the controller steers by that kind of estimate, so when GPS is lost, small errors add up and the vessel heads for the wrong place.

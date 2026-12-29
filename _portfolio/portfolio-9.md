@@ -49,19 +49,21 @@ header:
   teaser: portfolio/cruise-teaser.jpg
 ---
 
-This project asked whether a self-driving car can track a lead vehicle better with LiDAR by adjusting its own speed. I built the perception, state estimation and uncertainty-aware speed control loop in CARLA, and compared it with a fixed cruise-speed baseline over 100 runs in clear weather and fog.
+Can a self-driving car track the vehicle ahead better by changing its own speed? I built the perception, state estimation and speed-planning loop in CARLA and compared it with a fixed cruise speed over 100 runs in clear weather and fog.
 
-### How it works
+## Results
 
-A LiDAR sees a distant car with fewer points and more noise. The car cannot change the weather, but it can change how far back it drives. At each step the planner tries 11 accelerations, predicts how uncertain the lead's position would be over the next 3 s for each one, and picks the best trade between a sharp view, speed, effort and a safe gap. If the lead is lost, it switches to a mode that tries to find it again.
+* **Better tracking:** median tracking availability rose from 52.3% to 91.6% in clear weather and from 39.8% to 75.8% in fog
+* **Safer following:** time spent under 2 s to collision fell in all ten seed pairs in both conditions (p = 0.002), with no collisions
+* **Position error:** RMSE fell from 3.36 to 1.38 m in clear weather and from 3.89 to 2.10 m in fog, though not significantly over ten seed pairs (p > 0.05)
+* **Limits:** the gains held with correlated ego-localization error, but the filter became overconfident
 
-### What I built
+## What I built
 
-* A LiDAR pipeline (ground removal, bird's-eye-view clustering, L-shape fitting) and a CTRV extended Kalman filter for the lead's rear face, with range-dependent noise fitted on 6,700 measurements and validated on 33,000
-* A receding-horizon speed planner that scores 11 candidate accelerations over a 3 s horizon by expected position covariance, speed, effort and safe-gap terms, plus a reacquisition mode when the target is lost
+* **Perception:** a LiDAR pipeline with ground removal, bird's-eye-view clustering and L-shape fitting
+* **Estimation:** a CTRV extended Kalman filter for the lead car's rear face, with range-dependent noise fitted on 6,700 measurements and validated on 33,000
+* **Planning:** a receding-horizon planner that scores 11 accelerations over 3 s by expected uncertainty, speed, effort and safe gap, with a recovery mode when the target is lost
 
-### Results
+## How it works
 
-* Median tracking availability rose from 52.3% to 91.6% in clear weather and from 39.8% to 75.8% in fog. All-tick position RMSE fell from 3.36 to 1.38 m and from 3.89 to 2.10 m (not significant at p < 0.05 over ten seed pairs)
-* Ticks with time-to-collision under 2 s fell in all ten seed pairs in both conditions (p = 0.002), with no collisions
-* The gains held with correlated ego-localization error, while position NEES showed the filter becoming overconfident
+A LiDAR sees a distant car with fewer points and more noise. The car cannot change the weather, but it can change how far back it drives. At each step the planner predicts how uncertain the lead car's position would be for each acceleration, then picks the best trade between a sharp view, speed, effort and a safe gap.

@@ -5,5 +5,5 @@ permalink: /portfolio/
 description: "Robotics projects by Thomas Istvan, each with a demo you can try in the browser."
 ---
 {% assign rest = site.portfolio | where_exp: "p", "p.section != 'experience'" | where_exp: "p", "p.top == nil" | sort: "date" | reverse %}{% assign ps = site.portfolio | where_exp: "p", "p.top" | sort: "top" | concat: rest %}<section class="sec top" data-tone="dark"><h1>Projects</h1>
-<p class="lead">Each one has a demo that runs in your browser.</p></section>
+<p class="lead">Robots I have designed, modeled and programmed. Each has a demo you can try in your browser.</p></section>
 <div class="scenes" data-tone="dark">{% for p in ps %}{% include scene.html post=p head='role' %}{% endfor %}</div>

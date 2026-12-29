@@ -36,15 +36,16 @@ header:
   teaser: portfolio/tpu-wheel-teaser.jpg
 ---
 
-Built a simplified analytical model to predict how a 3D-printed magnetic-adhesion wheel deforms under robot weight and magnet loads, so wheel geometry can be tuned without relying on expensive FEA software.
-
-## How it works
-
-The model treats the rim as a thin elastic ring and the spokes as springs spread evenly around it. The ground pushes on a small patch at the bottom, and in the second load case the magnets pull on either side of it. A Fourier series turns that load into a sum of simple wave shapes, each with an exact solution, and adding them up gives the deformed rim. The demo above runs the same equation in reverse, pulling the wheel up while magnets hold its rim to a plate. Its forces are scaled to a tensile-tester run on an 85A wheel, not to the 95A wheel modeled here.
+I built an analytical model that predicts how a 3D-printed magnetic wheel deforms under robot weight and magnet loads, so its geometry can be tuned without expensive FEA software.
 
 ## What I did
 
-* Modeled the rim as a thin elastic ring on a Winkler foundation, with the spokes lumped into an equivalent radial stiffness, and solved the patch-loaded ring analytically with a Fourier series
-* Validated against COMSOL for two load cases (robot weight only, and robot weight plus magnet loads); the corrected model matched COMSOL with 5.6% and 4.5% mean error
-* Swept spoke count, spoke width, and rim thickness to show that spoke geometry dominates wheel compliance while rim thickness has little effect
+* **Model:** treated the rim as a thin elastic ring on a Winkler foundation, with the spokes as an equivalent radial stiffness, and solved it with a Fourier series
+* **Validation:** matched COMSOL with 5.6% mean error under robot weight and 4.5% with magnet loads added, after correction
+* **Design insight:** swept spoke count, spoke width and rim thickness, and found that spoke geometry dominates compliance while rim thickness has little effect
 
+## How it works
+
+The rim is a thin ring, and the spokes are springs spread evenly around it. The ground pushes on a small patch at the bottom, and in the second load case magnets pull on either side of it. A Fourier series splits that load into simple wave shapes, each with an exact solution, and adding them up gives the deformed rim.
+
+The demo runs the same equation in reverse: it pulls the wheel up while magnets hold the rim to a plate.

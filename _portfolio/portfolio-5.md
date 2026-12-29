@@ -38,22 +38,20 @@ header:
   teaser: portfolio/asml-sr7150-arm.jpg
 ---
 
-Worked on bringing an ASML-donated Sankyo SR7150 reticle-handling robot and its SC3150 controller back into service for future Cornell student use, as part of a five-person team, alongside vision-language-action (VLA) evaluation for reticle handling. The work spanned controller power, legacy software and communication, robot control, and machine safety.
-
-## How ROS 2 runs the arm
-
-ROS 2 splits a robot's software into small programs, called nodes, that send each other messages. One node decides which block to pick up. A planner turns that into joint angles and a timed path. A controller from ros2_control follows the path and reports where the joints really are. Because each part only sees messages, the old controller could be replaced without rewriting everything around it.
-
-## How the light curtain works
-
-The curtain stops the robot when someone crosses it. It has to stand far enough away that the arm has stopped before a person can reach it. ISO 13855 sets that distance from how fast people approach, how long the robot takes to stop, and how far a hand can reach past the beams before they detect a body.
+On a five-person team, I helped bring an ASML-donated Sankyo SR7150 reticle-handling robot and its controller back into service for Cornell students. The work covered controller power, legacy software, ROS 2 control and machine safety.
 
 ## What the work covered
 
-* Restored power to the SC3150 controller with a custom power cable built to its 200/230 V, 6 A rating and checked for continuity against the controller's pin assignments
-* Set up a Windows XP virtual machine for the legacy Buzz2 and 3000SPWin software and established two-way serial communication with the controller, retrieving its configuration files and diagnostic records
-* Migrated the SC3000/SR7150 robot from legacy software to ROS 2, implementing hardware interfaces, trajectory control, and state feedback in ros2_control
-* Integrated a safety light curtain positioned to ISO 13855 (1.65 m preliminary separation distance), with concrete-weighted stands and a prototype PNP indicator circuit
-* [Adapted VLAs from LIBERO]({{ site.baseurl }}/portfolio/portfolio-15/) to a 6-DOF UR5e manipulator for pick-and-place evaluation, with scripted-demonstration, data-conversion, and policy-serving pipelines
+* **ROS 2 migration:** moved the robot from legacy software to ROS 2, with hardware interfaces, trajectory control and state feedback in ros2_control
+* **Machine safety:** integrated a safety light curtain positioned to ISO 13855 (1.65 m preliminary separation distance), with weighted stands and a prototype indicator circuit
+* **Controller power:** built a custom power cable for the controller's 200/230 V, 6 A rating and checked it against the pin assignments
+* **Legacy communication:** set up a Windows XP virtual machine for the original Buzz2 and 3000SPWin software, established two-way serial communication, and recovered the controller's configuration and diagnostic files
+* **VLA evaluation:** [adapted VLAs from LIBERO]({{ site.baseurl }}/portfolio/portfolio-15/) to a 6-DOF UR5e for pick-and-place, with pipelines for demonstrations, data conversion and policy serving
 
+## How ROS 2 runs the arm
 
+ROS 2 splits a robot's software into small programs, called nodes, that send each other messages. In the demo, one node picks a block, a planner turns that into a timed path, and a controller follows the path and reports where the joints really are. Because each part only sees messages, one can be replaced without rewriting the rest.
+
+## How the light curtain works
+
+The curtain stops the robot when someone crosses it. ISO 13855 sets how far away it must stand, from how fast people approach, how long the robot takes to stop, and how far a hand can reach past the beams before they detect a body.
