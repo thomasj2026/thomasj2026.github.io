@@ -4,7 +4,7 @@ excerpt: "A LIBERO simulation framework that runs, collects data for and evaluat
 section: experience
 demo: vla
 collection: portfolio
-role: "Software Engineer · ASML"
+role: "Software Engineer Intern · ASML"
 dates: "Fall 2026"
 tech: ["Python", "LIBERO", "robosuite / MuJoCo", "LeRobot / SmolVLA", "Inverse kinematics"]
 date: 2026-11-08

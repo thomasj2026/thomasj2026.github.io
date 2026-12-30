@@ -6,7 +6,7 @@ description: "Engineering work by Thomas Istvan at ASML and Cornell's GeoDesiC L
 ---
 {% assign all = site.portfolio | concat: site.research | where: "section", "experience" | sort: "date" | reverse %}{% assign asml = all | where_exp: "p", "p.role contains 'ASML'" %}{% assign geo = all | where_exp: "p", "p.role contains 'GeoDesiC'" | sort: "date" %}<section class="sec top" data-tone="dark"><h1>Experience</h1>
 <p class="lead">Engineering roles, with a demo of the work from each.</p></section>
-<section class="sec band" data-tone="dark"><h2>Software Engineer</h2><p class="lead">ASML, Aug 2026 – Dec 2026</p></section>
+<section class="sec band" data-tone="dark"><h2>Software Engineer Intern</h2><p class="lead">ASML, Aug 2026 – Dec 2026</p></section>
 <div class="scenes" data-tone="dark">{% for p in asml %}{% include scene.html post=p %}{% endfor %}</div>
 <section class="sec band" data-tone="light"><h2>GNC Engineer</h2><p class="lead">GeoDesiC Lab, Cornell University, Sep 2026 – Present</p></section>
 <div class="scenes" data-tone="dark">{% for p in geo %}{% include scene.html post=p %}{% endfor %}</div>

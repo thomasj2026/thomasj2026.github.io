@@ -25,7 +25,7 @@ Work experience
   * [Lamp Lighter Lab](https://lamplighterlab.mae.cornell.edu/), Ithaca, NY
   * Concurrent optimization of robotic hardware and control for bipedal and quadrupedal robots, supervised by Steve Heim
 
-* Aug 2026 – Dec 2026: Software Engineer
+* Aug 2026 – Dec 2026: Software Engineer Intern
   * ASML, Ithaca, NY
   * Migrated an SC3000/SR7150 industrial robot from legacy software to ROS 2, implementing hardware interfaces, trajectory control, and state feedback in ros2_control
   * Manufactured a custom controller power cable and integrated a safety light curtain that stops the robot at its workspace limits

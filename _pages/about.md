@@ -48,7 +48,7 @@ Before Cornell, I graduated **Summa Cum Laude** from the University of Hawaiʻi 
 <div class="body" markdown="1">
 
 Aug 2026
-: Began as a Software Engineer at ASML, migrating an industrial robot arm to ROS 2 and evaluating [vision-language-action (VLA) policies on a UR5e]({{ site.baseurl }}/portfolio/portfolio-15/).
+: Began as a Software Engineer Intern at ASML, migrating an industrial robot arm to ROS 2 and evaluating [vision-language-action (VLA) policies on a UR5e]({{ site.baseurl }}/portfolio/portfolio-15/).
 
 Aug 2026
 : Started as a Teaching Assistant for MAE 3260 (System Dynamics) at Cornell.
@@ -75,7 +75,7 @@ Sep 2026 – Present
 : GNC Engineer, [GeoDesiC Lab]({{ site.baseurl }}/research/geodesic-lab/)
 
 Aug 2026 – Dec 2026
-: Software Engineer, [ASML]({{ site.baseurl }}/portfolio/portfolio-5/)
+: Software Engineer Intern, [ASML]({{ site.baseurl }}/portfolio/portfolio-5/)
 
 May 2024 – Jul 2026
 : Mobile Robotics Research Assistant, RIP Lab
