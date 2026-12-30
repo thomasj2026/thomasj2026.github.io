@@ -5,7 +5,7 @@ section: experience
 demo: ros
 also: curtain # a second demo lower on the page
 collection: portfolio
-role: "Mechatronics Engineer Intern · ASML"
+role: "Software Engineer · ASML"
 dates: "Aug 2026 – Dec 2026"
 tech: ["ROS 2", "ros2_control", "Electrical systems", "Machine safety", "VLA evaluation"]
 date: 2026-09-01
