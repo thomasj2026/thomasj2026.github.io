@@ -6,7 +6,7 @@ layout: studio
 {% include demo.html key=page.demo h='h1' %}
 </section>{% else %}<section class="sec top" data-tone="dark"><h1 style="font-size:clamp(36px,5.2vw,76px);max-width:17em">{{ page.title }}</h1><p class="lead">{{ page.excerpt }}</p></section>{% if page.header.teaser %}<section class="sec" data-tone="dark" style="padding-top:0"><img class="wide" src="{{ base_path }}/images/{{ page.header.teaser }}" alt="{{ page.gallery[0].alt | escape }}"></section>{% endif %}{% endif %}
 <section class="sec" data-tone="light"><div class="two">
-  <dl class="facts"><div><dt>Role</dt><dd>{{ page.role }}</dd></div><div><dt>When</dt><dd>{{ page.dates }}</dd></div>{% if page.tech %}<div><dt>Tools and methods</dt><dd>{{ page.tech | join: ", " }}</dd></div>{% endif %}{% if d.repo or page.code %}<div><dt>Code</dt><dd>{% if page.code %}<a href="{{ page.code }}">Project code on GitHub</a>{% else %}<a href="https://github.com/thomasj2026/{{ d.repo }}">{{ d.repo }} on GitHub</a>{% endif %}</dd></div>{% endif %}</dl>
+  <dl class="facts"><div><dt>Role</dt><dd>{{ page.role }}</dd></div><div><dt>When</dt><dd>{{ page.dates }}</dd></div>{% if page.tech %}<div><dt>Tools and methods</dt><dd>{{ page.tech | join: ", " }}</dd></div>{% endif %}{% if d.repo or page.code %}<div><dt>Code</dt><dd>{% if page.code %}<a href="{{ page.code }}">{{ page.code | split: "/" | slice: 4 | first }} on GitHub</a>{% else %}<a href="https://github.com/thomasj2026/{{ d.repo }}">{{ d.repo }} on GitHub</a>{% endif %}</dd></div>{% endif %}</dl>
   <div class="prose">{{ content }}</div>
 </div></section>
 {% if page.also %}<section class="stage" data-tone="dark">{% include demo.html key=page.also h='h2' %}</section>{% assign d = site.data.demos[page.demo] %}{% endif %}

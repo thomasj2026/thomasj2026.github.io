@@ -77,7 +77,7 @@ header:
   teaser: portfolio/kanaloa-usv.jpg
 ---
 
-I led systems engineering on a 400 lb unmanned surface vessel for the RobotX competition, from its self-righting hull to the software that lets it navigate on its own.
+I led systems engineering on a 400 lb unmanned surface vessel built for littoral zone surveying, from its self-righting hull to the software that lets it navigate on its own.
 
 ## What I did
 

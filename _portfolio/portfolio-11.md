@@ -14,6 +14,9 @@ gallery:
   - file: tpu-wheel-2.jpg
     alt: "Blue 95A TPU 3D-printed wheel with a curved lattice spoke pattern and magnets along the bottom rim"
     caption: "Alternate wheel design with a curved lattice spoke pattern"
+  - file: tpu-wheel-tensile-test.jpg
+    alt: "Black 95A TPU lattice wheel in a white 3D-printed fork, held to a steel plate by five rim magnets in a tensile testing machine"
+    caption: "Tensile test of a 95A TPU wheel: the machine pulls the wheel up while its rim magnets hold it to a steel plate"
   - file: tpu-wheel-system.png
     alt: "Spoked wheel diagram with a fixed hub, robot weight load, and two magnet loads, plus material properties and assumptions"
     caption: "Modeled system: fixed hub with robot weight load (Case 1) and added magnet loads (Case 2)"

@@ -40,6 +40,7 @@ gallery:
     alt: "Measured enclosure temperature compared with a two-node lumped heat transfer model"
     caption: "Enclosure temperature vs. time: measured data and two-node lumped heat transfer model (12 V heater and fan)"
 tech: ["Onshape", "MATLAB", "COMSOL", "Python"]
+code: "https://github.com/RIPLaboratoryUH/iir-ws"
 date: 2026-07-01
 redirect_from: /portfolio/portfolio-3/
 header:

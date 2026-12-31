@@ -2,7 +2,7 @@
 # The code for each one is assets/js/interactive/demos/<key>.js; its still image is images/stills/<key>.jpg.
 vessel:
   name: "Autonomous surface vessel"
-  line: "A 400 lb self-righting vessel that navigates on its own, built for the RobotX competition."
+  line: "A 400 lb self-righting vessel that navigates on its own, built for littoral zone surveying."
   go: "Drive the vessel"
   hint: "Pick a capsize angle and watch the hull right itself. Then set GPS to Lost and see the yellow estimate drift away from the real vessel. Tap the water to set a new destination, or steer with the arrow keys."
   note: "Hull and propellers from the project's CAD. Mass, inertia, drag and the 80 N thrust limit come from its simulation. The righting arm, roll damping, sensor noise and current are assumed. Time runs 5× faster than real life, except during a roll."
@@ -69,7 +69,7 @@ hopper:
   repo: Concurrent-Optimization
 attitude:
   name: "Quadrotor flight with Vicon and IMU"
-  line: "State estimation and control for quadrotors at Cornell's GeoDesiC Lab."
+  line: "Building a flight stack at Cornell's GeoDesiC Lab, with an error-state EKF and geometric control in ROS 2."
   go: "Fly a helix or a figure-8"
   hint: "Pick a path and the drone flies it. Every 6 seconds the Vicon frames stop arriving and it flies on its IMU alone. Make the dropout longer, or turn off a sensor, to see why it needs both."
   note: "A textbook example: an error-state Kalman filter and a geometric tracking controller on a simulated drone, with assumed noise and dropouts. It is not the lab's code, flights or results."

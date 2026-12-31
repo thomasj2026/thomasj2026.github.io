@@ -40,11 +40,11 @@ export function climber() {
   const proto = wk.into(new THREE.Group());
   g.caster = new THREE.Group(); g.caster.position.x = PIVOT; g.add(g.caster); // the caster turns about its pivot, and its wheel trails behind
   for (const [x, z] of [[-TRAIL, 0], [AXLE, -TRACK], [AXLE, TRACK]]) { const w = new THREE.Group(); w.position.set(x, .15, z); proto.children.forEach(m => { const o = new THREE.Mesh(m.geometry, m.material); o.castShadow = o.receiveShadow = true; w.add(o); }); g.magnets.push(magnets()); w.add(g.magnets.at(-1), darts()); (x < 0 ? g.caster : g).add(w); g.wheels.push(w); }
-  // Caster: swing arms on a round swivel plate, hung from a black mount.
-  const ck = kit(), P0 = -PIVOT;
-  const arm = slab([...arcp(.032, 1.9 * Q, 3.6 * Q, 8), [.055, .17], [.155, .17], [.155, .125]], .016);
-  for (const z of [-.082, .082]) { ck.add(white, arm, [-.36 + P0, .15, z]); ck.add(look.brass({ color: '#a8855a' }), cyl(.019, .024, 20), [-.36 + P0, .15, z * 1.05], V); }
-  ck.add(white, cyl(.098, .032, 36), [0, .333, 0]); ck.add(steel, cyl(.022, .02, 6), [0, .355, 0]); ck.into(g.caster); k.add(black, rbox(.16, .014, .39), [-.255, Y - .032, 0]); for (const x of [-.32, -.19]) for (const z of [-.1, .1]) k.add(bolt, cyl(.009, .014, 12), [x, Y - .045, z]);
+  // Caster, with proportions measured off the photo against the wheel: a thick round swivel plate hung on a short spindle, and an arm on each side that starts partway up the plate's edge, drops straight, then angles back at an even width to a round end about the axle.
+  const ck = kit(), P0 = -PIVOT, bush = look.brass({ color: '#8a6a50' });
+  const arm = slab([...arcp(.032, 1.58 * Q, 3.58 * Q, 24), [.142, .13], [.142, .174], [.068, .174], [.068, .139]], .016, [], .0025);
+  for (const z of [-1, 1]) { ck.add(white, arm, [-.36 + P0, .15, z * .082]); for (const [m, r, l] of [[steel, .0195, .003], [bush, .0165, .009], [bolt, .0095, .0105]]) ck.add(m, cyl(r, l, 32), [-.36 + P0, .15, z * (.09 + l / 2)], V); }
+  ck.add(white, cyl(.088, .036, 56), [0, .323, 0]); ck.add(black, cyl(.012, .022, 20), [0, .35, 0]); ck.add(steel, cyl(.0185, .009, 6), [0, .3455, 0]); ck.add(hub, cyl(.03, .004, 32), [0, .359, 0]); ck.into(g.caster); k.add(black, rbox(.16, .014, .39), [-.255, Y - .032, 0]); for (const x of [-.32, -.19]) for (const z of [-.1, .1]) k.add(bolt, cyl(.009, .014, 12), [x, Y - .045, z]);
   // Drive units, one per side: gearbox, hex shaft, coupling, pulley and the printed side plates that carry the wheel.
   const sx = .33, sy = Y + .1, plate = [...arcp(.055, -.1, 2 * Q + .1, 12, sx, sy), [.255, Y - .03], [.325, .13], ...arcp(.035, 2 * Q + .4, 4 * Q - .4, 8, .36, .15), [.43, Y - .06]], hole = arcp(.03, 0, -4 * Q, 14, .345, Y - .09);
   const mlabel = new THREE.MeshPhysicalMaterial({ roughness: .4, map: label(512, 128, (x, w) => { x.fillStyle = '#15171a'; x.fillRect(0, 0, w, 128); for (const o of [30, 290]) { x.fillStyle = '#e8d619'; x.fillRect(o, 16, 190, 96); x.fillStyle = '#1b1b14'; x.beginPath(); x.moveTo(o + 40, 30); x.lineTo(o + 64, 72); x.lineTo(o + 16, 72); x.fill(); for (let i = 0; i < 5; i++) x.fillRect(o + 76, 28 + i * 14, 60 + (i * 37) % 44, 5); x.fillRect(o + 16, 86, 90, 12); } }) });

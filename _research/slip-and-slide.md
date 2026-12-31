@@ -11,12 +11,6 @@ tech: ["Reinforcement learning (PPO)", "MuJoCo Warp", "PyTorch", "State estimati
 code: "https://github.com/Echo-Lee/MAE5110-LeggedRobot-Project/tree/ti237CU/warp-cuda-graph"
 date: 2026-10-31
 redirect_from: /portfolio/portfolio-10/
-gallery:
-  - file: unitree-go2.jpg
-    alt: "Unitree Go2 quadruped robot walking on snow, side view"
-    caption: 'The robot model we used, a Unitree Go2. This is not our robot. Photo: HotNews Romania, <a href="https://commons.wikimedia.org/wiki/File:Unitree_Go2_of_Salvamont_side_view.jpg">CC BY 3.0</a>'
-header:
-  teaser: portfolio/unitree-go2.jpg
 ---
 
 Most walking robots treat a slip as a mistake. Slip and Slide teaches a robot dog to use it: push with some feet, let the others glide, and brake with a controlled slide.
@@ -25,6 +19,9 @@ Most walking robots treat a slip as a mistake. Slip and Slide teaches a robot do
 
 This is a team project that began in Cornell's MAE 5110 course and builds on the Lamp Lighter Lab's BigRedGym training code. It sits alongside my [concurrent optimization]({{ site.baseurl }}/research/lamp-lighter-lab/) research in the lab. My work includes:
 
+* **Estimating speed and friction:** created and trained a neural network that estimates the robot's speed and the floor's friction from half a second of sensor history. It cut forward-speed error 7 times, from 0.46 to 0.065 m/s RMSE, compared with always guessing the average speed
+* **Settling quickly:** the friction estimate and the robot's body both settle within half a second
+* **Using only onboard sensors:** fine-tuned the PPO policy on the network's estimates instead of the simulator's exact values, so it can run on a robot that can't measure them directly
 * **Faster training:** replayed the simulator's physics as recorded GPU graphs, making training about 4 to 6 times faster
 * **Running on the robot:** debugged the policy on hardware and moved control to 50 Hz, a rate the onboard computer can hold
 * **Closing the sim-to-real gap:** trained with up to 40 ms of motor delay, based on robot logs, and from the way the real robot stands

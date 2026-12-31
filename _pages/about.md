@@ -14,7 +14,7 @@ redirect_from:
 
 I am a mechanical engineering master's student at Cornell University, from Oʻahu, Hawaiʻi. I study robotics and controls, and I am most interested in planning and control for autonomous robots: optimal and model predictive control, reinforcement learning, and trajectory optimization.
 
-At Cornell, I work with Steve Heim in the [Lamp Lighter Lab](https://lamplighterlab.mae.cornell.edu/), which uses robotics and machine learning to study how animals learn to move, and biology to design better robots. I also work on state estimation and control for quadrotors with Jake Welde in the [GeoDesiC Lab](https://geodesic.mae.cornell.edu/).
+At Cornell, I work with Steve Heim in the [Lamp Lighter Lab](https://lamplighterlab.mae.cornell.edu/), which uses robotics and machine learning to study how animals learn to move, and biology to design better robots. I am also building a quadrotor flight stack with Jake Welde in the [GeoDesiC Lab](https://geodesic.mae.cornell.edu/), with an error-state EKF and geometric control in ROS 2 and ros2_control.
 
 Before Cornell, I graduated **Summa Cum Laude** from the University of Hawaiʻi at Mānoa with a B.S. in Mechanical Engineering. There I worked with Dr. A. Zachary Trimble in the [RIP Lab](https://rip.eng.hawaii.edu/) on an infrastructure inspection robot and an unmanned surface vessel, learning mechanical design, low-level control in ROS 2, and sensor fusion for localization without GPS. I was also active in the Pi Tau Sigma Honor Society, ASME and IEEE.
 
@@ -32,7 +32,7 @@ Before Cornell, I graduated **Summa Cum Laude** from the University of Hawaiʻi 
 <div class="body" markdown="1">
 
 * **M.Eng. in Mechanical Engineering** (Robotics & Controls concentration), Cornell University, Aug 2026 – May 2027
-  * GPA: 4.0
+  * GPA: 4.0/4.0
   * Masters of Engineering Committee (MEC) Fellowship
 * **B.S. in Mechanical Engineering, Summa Cum Laude**, University of Hawai'i at Mānoa, Aug 2023 – May 2026
   * GPA: 3.98/4.0
@@ -57,7 +57,7 @@ Aug 2026
 : Started my graduate studies at Cornell University.
 
 May 2026
-: Graduated Summa Cum Laude (GPA 3.98) with a B.S. in Mechanical Engineering from the University of Hawai'i at Mānoa.
+: Graduated Summa Cum Laude (GPA 3.98/4.0) with a B.S. in Mechanical Engineering from the University of Hawai'i at Mānoa.
 
 </div>
 </div>
@@ -99,7 +99,7 @@ May 2024 – May 2025
 * Academic Tuition Scholarship, $6,000, Cornell University
 * Manoa Academic Scholarship, $12,000, University of Hawai'i at Mānoa
 * ASUH Research Scholarship, $1,000, University of Hawai'i at Mānoa
-* Summa Cum Laude, B.S. Mechanical Engineering, GPA 3.98
+* Summa Cum Laude, B.S. Mechanical Engineering, GPA 3.98/4.0
 
 </div>
 </div>
